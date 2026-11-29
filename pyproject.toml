@@ -1,0 +1,17 @@
+[project]
+name = "t3d23"
+version = "1.0.0"
+requires-python = ">=3.11,<3.14"
+dependencies = ["pytest==8.4.2"]
+
+[project.optional-dependencies]
+stretch = ["dspy==3.5.0", "gepa==0.1.4"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"
+markers = ["docker: cần Docker", "live: gọi API thật", "gpu: cần GPU", "slow: chạy toàn vòng", "stretch: phần mở rộng", "todo: cần mã học viên"]

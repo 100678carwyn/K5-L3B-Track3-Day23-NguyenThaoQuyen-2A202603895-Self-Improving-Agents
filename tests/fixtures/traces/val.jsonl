@@ -1,0 +1,1 @@
+{"events":[{"attempt":1,"passed":true,"suite":"visible","type":"test_result"},{"attempt":1,"failed_tags":["edge_empty"],"passed":false,"suite":"evaluator","type":"test_result"}],"failed_tags":["edge_empty"],"family":"chunk","passed":false,"split":"val","task_id":"dev-fixture-0"}

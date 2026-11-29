@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 460" role="img" aria-labelledby="title description">
+  <title id="title">Vòng cải thiện của bugfix agent</title>
+  <desc id="description">Bảy bước T0 đến T6 đi qua ba mặt phẳng thực thi, tối ưu và phát hành. Trace dev dẫn đến một ứng viên. Bằng chứng val quyết định release, rollback và báo cáo.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 9 4.5 0 9z" fill="#405366"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #132a3c }
+      .lane { font-size: 19px; font-weight: 700 }
+      .node { fill: #fff; stroke: #7793a6; stroke-width: 1.5 }
+      .stage { font-size: 16px; font-weight: 700 }
+      .detail { font-size: 15px; fill: #3b5162 }
+      .flow { fill: none; stroke: #405366; stroke-width: 2; marker-end: url(#arrow) }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1260" height="460" rx="16" fill="#f8fafc"/>
+  <rect x="20" y="20" width="1220" height="128" rx="12" fill="#e4f3f6"/>
+  <rect x="20" y="165" width="1220" height="128" rx="12" fill="#edf2fa"/>
+  <rect x="20" y="310" width="1220" height="128" rx="12" fill="#eaf4eb"/>
+  <text x="43" y="49" class="lane">Mặt phẳng thực thi</text>
+  <text x="43" y="194" class="lane">Mặt phẳng tối ưu</text>
+  <text x="43" y="339" class="lane">Mặt phẳng phát hành</text>
+
+  <path class="flow" d="M156 97h72v111"/>
+  <path class="flow" d="M350 242h20v145h24"/>
+  <path class="flow" d="M546 387h17V242h18"/>
+  <path class="flow" d="M732 242h18v145h20"/>
+  <path class="flow" d="M918 387h18"/>
+  <path class="flow" d="M1071 387h19"/>
+
+  <rect class="node" x="42" y="64" width="114" height="66" rx="8"/>
+  <text class="stage" x="55" y="92">T0 · Cài đặt</text>
+  <text class="detail" x="55" y="113">Trace v0 dev</text>
+
+  <rect class="node" x="200" y="209" width="150" height="66" rx="8"/>
+  <text class="stage" x="215" y="237">T1 · Gom lỗi</text>
+  <text class="detail" x="215" y="258">Cụm trace dev</text>
+
+  <rect class="node" x="395" y="354" width="151" height="66" rx="8"/>
+  <text class="stage" x="410" y="382">T2 · Chốt ngưỡng</text>
+  <text class="detail" x="410" y="403">PREREG và guard</text>
+
+  <rect class="node" x="582" y="209" width="150" height="66" rx="8"/>
+  <text class="stage" x="597" y="237">T3 · Đề xuất v1</text>
+  <text class="detail" x="597" y="258">Diff và dự đoán</text>
+
+  <rect class="node" x="771" y="354" width="147" height="66" rx="8"/>
+  <text class="stage" x="785" y="382">T4 · Chấm cặp</text>
+  <text class="detail" x="785" y="403">Lock, val và gate</text>
+
+  <rect class="node" x="937" y="354" width="134" height="66" rx="8"/>
+  <text class="stage" x="949" y="382">T5 · Phục hồi</text>
+  <text class="detail" x="949" y="403">State và smoke</text>
+
+  <rect class="node" x="1091" y="354" width="132" height="66" rx="8"/>
+  <text class="stage" x="1104" y="382">T6 · Báo cáo</text>
+  <text class="detail" x="1104" y="403">Bằng chứng</text>
+</svg>

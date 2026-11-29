@@ -1,0 +1,7 @@
+{
+  "patch": "def page(items, offset):\n    return items[offset:]\n",
+  "source": "def page(items, offset):\n    return items[-1:]\n",
+  "tests": {
+    "test_visible.py": "from minilib import page\ndef test_past_end():\n    assert page([1], 3) == []\n"
+  }
+}
