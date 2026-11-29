@@ -75,3 +75,11 @@ Kỳ vọng `ĐẠT preflight`, mode `mock` và `network_calls: 0` trong `result
 | S5 | Image sau khi dựng chiếm khoảng 220 MB trên đĩa (khoảng 53 MB nội dung nén), chỉ tải và dựng khi làm sandbox Docker. |
 
 [slide-93]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#93
+
+## Windows: UTF-8
+
+`run.py` và `evaluate.py` tự chạy lại ở chế độ UTF-8. Khi gọi trực tiếp `pytest` hoặc script khác trong PowerShell, đặt biến sau trước:
+
+```powershell
+$env:PYTHONUTF8 = "1"
+```
