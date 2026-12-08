@@ -27,7 +27,7 @@ def release(version: str, gate_report: Path, lock: Path, approve: bool) -> dict:
     do smoke_label tạo. Mọi điều kiện không đạt ném ReleaseBlocked và giữ
     ACTIVE. Ví dụ smoke 2/3 chặn phát hành v1.
 
-    Xem GUIDE.md § CP5, docs/CONTRACTS.md § Registry, slide 88 và slide 96.
+    Xem docs/GUIDE.md § CP5, docs/CONTRACTS.md § Registry.
     """
     raise NotImplementedError("TODO T5: release")
 
@@ -44,6 +44,6 @@ def rollback(to: str, registry_dir: Path) -> dict:
     trả cùng biên bản. Snapshot thiếu, lỗi schema hoặc smoke trượt gây
     ReleaseBlocked. Ví dụ v1 về v0 cho active="v0", state_restored=True.
 
-    Xem GUIDE.md § CP5, docs/CONTRACTS.md § Registry, slide 88 và slide 96.
+    Xem docs/GUIDE.md § CP5, docs/CONTRACTS.md § Registry.
     """
     raise NotImplementedError("TODO T5: rollback")

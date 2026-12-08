@@ -38,7 +38,7 @@
 - Sửa PREREG sau khi chạy v1-val: trừ 10.
 - Sửa tay bảng tự sinh làm lệch số so với JSON: trừ 10.
 - Dùng mock vì API lỗi hoặc thiếu key: chấm bình thường. Ghi mode thực tế trong báo cáo.
-- Điểm thưởng từng bài mở rộng: xem [STRETCH](docs/STRETCH.md).
+- Điểm thưởng từng bài mở rộng: xem [STRETCH](STRETCH.md).
 
 ## Bằng chứng hợp lệ và điều kiện trượt
 

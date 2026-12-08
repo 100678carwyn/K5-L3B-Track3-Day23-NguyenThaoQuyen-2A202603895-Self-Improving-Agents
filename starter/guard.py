@@ -24,6 +24,6 @@ def check_candidate(base_dir: Path, cand_dir: Path, spec: dict, val_index: dict)
     Các giới hạn riêng và tổng lấy từ spec. So định danh val không phân biệt
     hoa thường. Vấn đề ở nội dung ứng viên được biểu diễn trong GuardResult.
 
-    Xem GUIDE.md § CP2, docs/CONTRACTS.md § Guard và khóa, slide 85-86.
+    Xem docs/GUIDE.md § CP2, docs/CONTRACTS.md § Guard và khóa.
     """
     raise NotImplementedError("TODO T2: check_candidate")

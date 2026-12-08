@@ -82,7 +82,7 @@ def release_workspace(root, monkeypatch):
         shutil.copytree(ROOT / name, root / name, ignore=shutil.ignore_patterns("__pycache__", "v1", "v1.*"))
     for name in ("budget.json", "MUTABLE.json"):
         shutil.copyfile(ROOT / name, root / name)
-    shutil.copyfile(ROOT / "PREREG.template.json", root / "PREREG.json")
+    shutil.copyfile(ROOT / "templates/PREREG.template.json", root / "PREREG.json")
     (root / "versions/ACTIVE").write_text("v0\n")
     prereg.lock(root)
     write_json(root / "results/candidate.json", {"predicted_delta_pp": 10, "predicted_token_change_pct": 5})

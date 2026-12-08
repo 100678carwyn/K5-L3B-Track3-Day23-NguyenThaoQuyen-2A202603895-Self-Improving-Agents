@@ -17,7 +17,7 @@ def build_reflection_prompt(clusters: list[dict], config_dir: Path, max_cards: i
     metadata riêng của evaluator. Từ chối cụm ngoài dev
     bằng ValueError. Ví dụ 5 cụm dev với max_cards=9 cho tối đa 3 card.
 
-    Xem GUIDE.md § CP3, docs/CONTRACTS.md § Proposer, slide 19-20 và slide 95.
+    Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
     raise NotImplementedError("TODO T3: build_reflection_prompt")
 
@@ -34,6 +34,6 @@ def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
     ứng viên, skill trùng và thay đổi rỗng bằng ValueError. Lỗi đọc hoặc ghi
     có thể gây OSError. Ví dụ nối 3 dòng memory chỉ đổi 1 tệp và sinh 1 diff.
 
-    Xem GUIDE.md § CP3, docs/CONTRACTS.md § Proposer, slide 19-20 và slide 95.
+    Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
     raise NotImplementedError("TODO T3: make_candidate")

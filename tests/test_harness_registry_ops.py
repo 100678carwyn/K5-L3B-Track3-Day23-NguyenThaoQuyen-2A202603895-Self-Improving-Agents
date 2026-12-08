@@ -13,7 +13,7 @@ def test_smoke_three_tasks(tmp_path):
 
 def test_freeze_records_head(tmp_path, monkeypatch):
     shutil.copytree(ROOT / "versions", tmp_path / "versions")
-    shutil.copyfile(ROOT / "PREREG.template.json", tmp_path / "PREREG.json")
+    shutil.copyfile(ROOT / "templates/PREREG.template.json", tmp_path / "PREREG.json")
     write_json(tmp_path / "results/lock.json", {"cand_hash": "a" * 64})
     monkeypatch.setattr(registry_ops, "commit", lambda root: "d" * 40)
     outcome = registry_ops.freeze(tmp_path / "results/FREEZE.json", tmp_path)

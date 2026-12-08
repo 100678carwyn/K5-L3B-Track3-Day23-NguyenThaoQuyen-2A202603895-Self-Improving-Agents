@@ -250,12 +250,12 @@ def init_report():
     }
     for name, default in defaults.items():
         target = ROOT / "submission" / name
-        template = ROOT / name.replace(".md", "_TEMPLATE.md")
+        template = ROOT / "templates" / name.replace(".md", "_TEMPLATE.md")
         if not target.exists():
             atomic_text(target, template.read_text(encoding="utf-8") if template.exists() else default)
     idea = ROOT / "submission/idea.json"
     if not idea.exists():
-        atomic_text(idea, (ROOT / "IDEA_TEMPLATE.json").read_text(encoding="utf-8"))
+        atomic_text(idea, (ROOT / "templates/IDEA_TEMPLATE.json").read_text(encoding="utf-8"))
 
 
 def submit_check():
@@ -469,7 +469,7 @@ def main(argv=None):
             action = {"up": ["create", "sandbox"], "down": ["down", "-v"], "status": ["ps", "-a"]}[cmd]
             return int(subprocess.call([*compose_command(), *action], cwd=ROOT) != 0)
     except (OSError, ValueError, KeyError, LLMError, NotImplementedError, importlib.metadata.PackageNotFoundError) as exc:
-        message = (f"Thiếu {exc.filename}. Hoàn thành mốc trước theo CHECKPOINTS.md"
+        message = (f"Thiếu {exc.filename}. Hoàn thành mốc trước theo docs/GUIDE.md"
                    if isinstance(exc, FileNotFoundError) and exc.filename else exc)
         print(f"CHƯA ĐẠT · {message}", file=sys.stderr)
         return 2 if cmd in {"gate", "val", "release", "lock", "check"} else 1

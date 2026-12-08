@@ -2,11 +2,11 @@
 
 ## Nộp gì lên LMS
 
-1. Tạo repo Git **private** `ai20k-gd2-t3d23-<mssv>` (`<mssv>` là mã sinh viên).
-2. Mời giảng viên quyền đọc.
-3. Nộp URL repo và SHA đủ 40 ký tự.
+1. Làm bài trên fork `<MSHV>-Self-Improving-Agent-Lab` của bạn (xem [SETUP](SETUP.md)).
+2. Push toàn bộ commit lên fork.
+3. Nộp URL fork và SHA đủ 40 ký tự.
 
-Giảng viên chấm commit cuối trước hạn, đúng SHA đã nộp. Giữ lịch sử CP2, CP3, CP4 và không force-push sau hạn: lịch sử này chứng minh bạn đã khóa trước khi chạy val. [Thực hành, slide 97][slide-97]
+Bài được chấm là commit cuối trước hạn, đúng SHA đã nộp. Giữ lịch sử CP2, CP3, CP4 và không force-push sau hạn: lịch sử này chứng minh bạn đã khóa trước khi chạy val.
 
 ## Hạn nộp
 
@@ -27,7 +27,7 @@ Giảng viên chấm commit cuối trước hạn, đúng SHA đã nộp. Giữ 
 | Nếu đã release | `results/release.json`, `versions/v1/`, `versions/v1.sha256.json` |
 | Báo cáo | `submission/REPORT.md`, `submission/REFLECTION.md` |
 | Tự chấm | `results/score_public.json` |
-| Stretch (nếu làm) | Bằng chứng tương ứng, xem [STRETCH](docs/STRETCH.md) |
+| Stretch (nếu làm) | Bằng chứng tương ứng, xem [STRETCH](STRETCH.md) |
 
 - `versions/ACTIVE` phải là `v0` sau khi diễn tập rollback.
 - **Không commit:** `.env`, `.cache/`, `.work/`, `.venv/`, thư mục tạm `runs/` ở gốc. (`results/runs/` thì **có** commit.)
@@ -40,6 +40,4 @@ Giảng viên chấm commit cuối trước hạn, đúng SHA đã nộp. Giữ 
 4. Chạy `python evaluate.py`. Đọc `results/score_public.json` để biết tiêu chí nào chưa đạt, kiểm `rule_violations`.
 5. Commit, rồi chạy `git status --short`, `git log --oneline`, `git rev-parse HEAD`.
 6. Kiểm: worktree sạch, CP2 trước CP3, CP3 trước commit có trace v1-val.
-7. Push lên repo private, rồi gửi SHA và URL.
-
-[slide-97]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#97
+7. Push lên fork, rồi gửi SHA và URL.

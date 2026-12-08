@@ -16,7 +16,7 @@ Tài liệu tra cứu: tệp nào được sửa, dữ liệu có trường gì,
 
 **`ACTIVE`:** CLI quản lý `versions/ACTIVE`, tạo snapshot v1 và checksum khi release. Sau diễn tập, `ACTIVE` trở về đúng nội dung v0 đã khóa.
 
-**Đóng băng:** `FROZEN.sha256` ghi SHA-256 của mọi tệp cấp sẵn (trừ năm tệp trên và chính nó). Không sửa cả tệp `FROZEN.sha256`. Test, cấu hình v0, ứng viên mẫu và template đều bị đóng băng. [RULES](../RULES.md)
+**Đóng băng:** `FROZEN.sha256` ghi SHA-256 của mọi tệp cấp sẵn (trừ năm tệp trên và chính nó). Không sửa cả tệp `FROZEN.sha256`. Test, cấu hình v0, ứng viên mẫu và template đều bị đóng băng. [RULES](RULES.md)
 
 ## Tác vụ và trace
 
@@ -47,8 +47,6 @@ Test chấm của dev/val có sẵn để chạy offline, nhưng chỉ dành cho
 - **`Cluster`:** `key` (dạng `family:tag`), `task_ids`, `evidence`, `hypothesis`, `split`. Mỗi evidence có `task_id`, `split`, `event` gốc. `failure_clusters.json` là mảng Cluster.
 - **Ledger** `results/llm_usage.jsonl`: `call_id`, `mode`, `model`, `prompt_tokens`, `completion_tokens`, `cost_usd` (chuỗi thập phân), `cache_hit`, `ts` (UTC ISO 8601), `provider`, `run_id`, `cache_key`.
 - **Cache xuất:** `cache_key`, `model`, `mode`, `provider`, `response`. Replay ghi cache hit, 0 token, 0 USD.
-
-[Chương 2, slide 14-20][slide-14]
 
 ## Hàm học viên
 
@@ -96,8 +94,6 @@ Token ước lượng bằng `len(text) // 4`. CRLF và LF coi như nhau khi so 
 - `PREREG.lock`: `prereg_hash`, `evaluator_hash`.
 - `results/lock.json`: `candidate`, `base_hash`, `cand_hash`, `candidate_hash`, `prereg_hash`, `prereg_lock_hash`, `evaluator_hash`, `budget_hash`, `val_hash`, `locked_at` và map `tasks` (mỗi mục có `sha256`, `protected`, `family`).
 
-[Chương 3, slide 25-29][slide-25] · [Chương 8, slide 85-88][slide-85]
-
 ### Proposer
 
 **Messages**
@@ -129,8 +125,6 @@ Token ước lượng bằng `len(text) // 4`. CRLF và LF coi như nhau khi so 
 - Đề xuất là `edit_prompt`: prompt v0 nối thêm `lesson`.
 - `evidence_task_ids` cần ít nhất 2 tác vụ thuộc cụm `target_cluster`.
 
-[Thực hành, slide 95][slide-95]
-
 ### Bằng chứng gate
 
 **`check_integrity`** kiểm hai nhánh khớp tập ID và metadata đã khóa, hash cấu hình tương ứng (`base_hash`, `cand_hash`), version, split, seed, run_id, model, mode, budget, usage và thứ tự. Thiếu hoặc sai thì gây `EvidenceError`. CLI tự thêm `lock_hash` từ tệp lock khi gọi gate.
@@ -148,7 +142,7 @@ Token ước lượng bằng `len(text) // 4`. CRLF và LF coi như nhau khi so 
 - Lượt hợp lệ có thêm `stats`, `lock_hash`, `base_hash`, `cand_hash`, `prereg_hash`.
 - `stats` gồm bảng cặp, `n`, `delta_pp`, `critical`, `p_value`, `ci_pp`, `base_tokens_per_task`, `cand_tokens_per_task`, `token_increase_pct`.
 
-[STATS](STATS.md) · [Thực hành, slide 96][slide-96]
+[STATS](STATS.md)
 
 ### Registry
 
@@ -171,8 +165,6 @@ Token ước lượng bằng `len(text) // 4`. CRLF và LF coi như nhau khi so 
 **Smoke:** `harness.registry_ops.smoke(version_or_path, root)` trả `{"passed": n, "total": 3}`. Trong `release.json` và `rollback.json`, trường `smoke` là chuỗi `"3/3"` do `smoke_label` tạo.
 
 **`FREEZE.json`** ghi `active`, `config_hash`, `state_sha256`, `memory_sha256`, `candidate_hash`, `prereg_hash`, `commit`.
-
-[Chương 8, slide 85-88][slide-85]
 
 ## Mã thoát theo lệnh
 
@@ -207,18 +199,4 @@ Sai cú pháp luôn trả 2. Bảng dưới áp dụng khi cú pháp đúng.
 - `mode` = `public`, `llm_mode`, `checks`, `rule_violations`, `d_points`, `d_max` = 85.
 - Mỗi check: `id`, `rubric_row`, `status` (pass, fail, error, skip), `points`, `max_points`, `measured`, `expected`, `reason`, `evidence`.
 
-Bộ chấm của giảng viên dùng cùng định dạng, mode hidden. [RUBRIC](../RUBRIC.md)
-
-## Liên kết giữa các ngày
-
-- T3 Day 22: reward kiểm chứng được. Lab này chấm bằng test của evaluator và tách phần sửa khỏi phần đo.
-- T2 Day 23: có thể dùng gateway OpenAI-compatible qua `LLM_BASE_URL`, `LLM_API_KEY`.
-- `harness/llm_client.py` (chép sẵn trong repo) dùng cùng định dạng usage và ba mode.
-- Bàn giao cho bài sau: quyết định theo mã thoát, lock trước val, rollback khôi phục state.
-- Repo đã có đủ tác vụ, fixture và mã cần thiết.
-
-[slide-14]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#14
-[slide-25]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#25
-[slide-85]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#85
-[slide-95]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#95
-[slide-96]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#96
+Bộ chấm của giảng viên dùng cùng định dạng, mode hidden. [RUBRIC](RUBRIC.md)

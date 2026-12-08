@@ -14,7 +14,7 @@
 
 Công dụng từng tập: `dev` để phân tích, `val` để quyết định, `smoke` để kiểm vận hành, held-out để nhận định sau freeze.
 
-McNemar exact và khoảng bootstrap cho biết kết quả chắc chắn đến đâu. [STATS](docs/STATS.md) · [Chương 3, slide 25-29][slide-25]
+McNemar exact và khoảng bootstrap cho biết kết quả chắc chắn đến đâu. [STATS](STATS.md)
 
 ## Ngưỡng
 
@@ -30,8 +30,6 @@ McNemar exact và khoảng bootstrap cho biết kết quả chắc chắn đến
 
 - Mọi ngưỡng **tính cả dấu bằng**: Δtoken đúng 20 % vẫn đạt ngưỡng 20 %.
 - Gate kiểm bằng chứng hợp lệ trước, rồi mới xét ngưỡng.
-
-[Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
 
 ## Kết quả mock
 
@@ -83,6 +81,18 @@ OpenRouter, `qwen/qwen3-coder-30b-a3b-instruct`, `temperature: 0`, ngày 29/11/2
 - Cùng `example_v1` mà b dao động 2–4, nên quyết định live gần ngưỡng có thể đổi giữa hai lần đo.
 - Mỗi lượt core live: 90–107 lượt gọi, 0,0105–0,0124 USD. Val theo cặp mất 163–182 s khi ba workspace chạy cùng lúc.
 
-[slide-25]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#25
-[slide-85]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#85
-[slide-96]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#96
+## Số đo model live
+
+Giá lấy từ OpenRouter lúc `checked_at` = **2026-11-29T09:37:35Z**, đơn vị USD cho 1 triệu token. Giá hỗn hợp tính theo tỷ lệ input/output 3:1.
+
+| Model | Input | Output | Hỗn hợp | v0 đạt trên val |
+|---|---:|---:|---:|---:|
+| Qwen3 Coder 30B A3B Instruct | 0,07 | 0,28 | 0,1225 | 26/40, 26/40, 27/40 (ba lượt) |
+| Gemma 3 27B IT | 0,08 | 0,16 | 0,1000 | 14/40 (một lượt) |
+
+- Cả hai nằm dưới giá trần chọn model là 0,30 USD/M token.
+- Qwen đạt 65–67,5 %, cao hơn mức mục tiêu 40–60 %. Ba lượt chênh nhau 2,5 điểm phần trăm (pp).
+- Gemma đạt 35 %, thấp hơn mục tiêu. Qwen được chọn làm mặc định.
+- Một lượt core live (dev v0, một lượt propose, val theo cặp, smoke) tốn 104–107 lượt gọi, khoảng 0,012 USD.
+
+**Lưu ý:** ở mode live, trace dev có thể chỉ còn một cụm đủ 3 tác vụ, hoặc không còn cụm nào. Phần core được chấm nên giữ ở mock.

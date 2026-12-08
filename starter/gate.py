@@ -27,8 +27,7 @@ def check_integrity(base: list[dict], cand: list[dict], lock: dict) -> None:
 
     Ví dụ 39 trong 40 task_id là lỗi, CLI ghi ERROR và thoát 2.
 
-    Xem GUIDE.md § CP4, docs/CONTRACTS.md § Bằng chứng gate, slide 85-86
-    và slide 96.
+    Xem docs/GUIDE.md § CP4, docs/CONTRACTS.md § Bằng chứng gate.
     """
     raise NotImplementedError("TODO T4: check_integrity")
 
@@ -41,7 +40,7 @@ def paired_table(base, cand, protected: set[str]) -> dict:
     Ví dụ 2 cặp từ trượt thành đạt và 1 cặp protected từ đạt thành trượt
     cho b=2, c=1, c_protected=1. Bằng chứng lỗi thuộc check_integrity.
 
-    Xem docs/STATS.md § Bảng ghép cặp, slide 25-28 và slide 96.
+    Xem docs/STATS.md § Bảng ghép cặp.
     """
     raise NotImplementedError("TODO T4: paired_table")
 
@@ -52,7 +51,7 @@ def mcnemar_exact(b: int, c: int) -> float:
     Giá trị nằm trong [0, 1]. Không có cặp bất đồng thì p=1. Đầu vào ngoài
     miền gây ValueError. Ví dụ b=10, c=4 cho p xấp xỉ 0,1796.
 
-    Xem docs/STATS.md § McNemar exact, slide 25-28.
+    Xem docs/STATS.md § McNemar exact.
     """
     raise NotImplementedError("TODO T4: mcnemar_exact")
 
@@ -66,7 +65,6 @@ def decide(stats: dict, prereg: dict) -> tuple[str, list[str]]:
     ngưỡng được chấp nhận. Ví dụ gain=3 với min_net_gain=4 cho REJECT,
     CLI thoát 1. EvidenceError và ERROR thuộc bước kiểm bằng chứng.
 
-    Xem BENCHMARK.md § Ngưỡng, docs/CONTRACTS.md § Bằng chứng gate,
-    slide 25-28 và slide 96.
+    Xem docs/BENCHMARK.md § Ngưỡng, docs/CONTRACTS.md § Bằng chứng gate.
     """
     raise NotImplementedError("TODO T4: decide")

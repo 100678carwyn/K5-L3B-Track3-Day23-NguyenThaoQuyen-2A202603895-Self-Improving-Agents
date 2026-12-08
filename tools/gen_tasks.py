@@ -217,7 +217,7 @@ def normalized_source(path):
 
 def val_labels(rng):
     """Stratify the synthetic validation cohort for the decision examples."""
-    template = ROOT / "agent_config"
+    template = ROOT / "versions/v0"
     skill_path = template / "skills/README.md"
     fixed = {"skills/README.md": digest(skill_path.read_bytes()),
              "memory.jsonl": digest((template / "memory.jsonl").read_bytes()),

@@ -12,24 +12,7 @@ Bạn xây một "cổng" để cải thiện agent này một cách an toàn:
 2. Kiểm tra thay đổi đó trên tập `val` riêng, theo ngưỡng đã chốt trước.
 3. Diễn tập khôi phục cả cấu hình lẫn trạng thái.
 
-[Sơ đồ các task và ba tầng](assets/lab-map.svg)
-
-## Từ cần biết
-
-| Từ | Nghĩa |
-|---|---|
-| Agent `v0`, `v1` | `v0` là bản gốc, `v1` là bản bạn đề xuất (ứng viên) |
-| Trace | Nhật ký agent chạy từng tác vụ |
-| `dev`, `val`, held-out | Tập để tìm lỗi, tập để chấm quyết định, tập ẩn của giảng viên |
-| Guard | Bộ chặn ứng viên sửa sai chỗ hoặc gian lận |
-| Trap | Ứng viên "bẫy" dùng để thử guard |
-| Gate | Bước so `v0` với `v1` rồi trả `ACCEPT`, `REJECT` hoặc `ERROR` |
-| b, c | Số bài `v1` làm đạt thêm (b) và làm hỏng so với `v0` (c, còn gọi là hồi quy) |
-| p, CI | Giá trị kiểm định và khoảng tin cậy, xem [STATS](docs/STATS.md) |
-| Release, rollback | Đưa bản mới vào dùng, quay về bản cũ |
-| `ACTIVE` | Con trỏ tới phiên bản đang dùng |
-| Smoke | 3 bài kiểm tra nhanh |
-| Mock | Chạy offline với model giả lập, kết quả lặp lại được |
+![Bảy bước T0–T6 qua ba tầng: thực thi, tối ưu, phát hành](assets/lab-map.svg)
 
 ## Thời lượng và điểm
 
@@ -45,7 +28,7 @@ Bạn xây một "cổng" để cải thiện agent này một cách an toàn:
 | Đúng ngưỡng | 40 |
 | Core | 100 |
 
-Tính theo cách chấm, 100 điểm này gồm 85 điểm **D** (chấm tự động, R1–R9) và 15 điểm **J** (người chấm, R10, thuộc nhóm đúng ngưỡng). Bonus tối đa 10, điểm cuối tối đa 100. Xem [RUBRIC](RUBRIC.md).
+Tính theo cách chấm, 100 điểm này gồm 85 điểm **D** (chấm tự động, R1–R9) và 15 điểm **J** (người chấm, R10, thuộc nhóm đúng ngưỡng). Bonus tối đa 10, điểm cuối tối đa 100. Xem [RUBRIC](docs/RUBRIC.md).
 
 ## Mục tiêu học tập
 
@@ -59,13 +42,13 @@ Tính theo cách chấm, 100 điểm này gồm 85 điểm **D** (chấm tự đ
 
 ## Đọc theo thứ tự
 
-1. Cài đặt: [SETUP](SETUP.md), [ENVIRONMENT](ENVIRONMENT.md).
-2. Làm bài: [GUIDE](GUIDE.md), [CHECKPOINTS](CHECKPOINTS.md), [CONTRACTS](docs/CONTRACTS.md) (quy định tệp và hàm).
-3. Trước khi nộp: [RUBRIC](RUBRIC.md), [RULES](RULES.md), [SUBMISSION](SUBMISSION.md).
+1. Cài đặt: [SETUP](docs/SETUP.md).
+2. Làm bài: [GUIDE](docs/GUIDE.md), [CONTRACTS](docs/CONTRACTS.md) (quy định tệp và hàm).
+3. Trước khi nộp: [RUBRIC](docs/RUBRIC.md), [RULES](docs/RULES.md), [SUBMISSION](docs/SUBMISSION.md).
 
 ## Bắt đầu nhanh
 
-Trước buổi học, cài môi trường theo [SETUP](SETUP.md). Sau lần tải đầu tiên, core chạy được khi không có mạng. Kích hoạt môi trường rồi chạy từ gốc repo của bạn:
+Trước buổi học, cài môi trường theo [SETUP](docs/SETUP.md). Sau lần tải đầu tiên, core chạy được khi không có mạng. Kích hoạt môi trường rồi chạy từ gốc repo của bạn:
 
 ```text
 python run.py preflight
@@ -80,51 +63,20 @@ python run.py check CP0
 
 ## Các bước
 
-Liên kết slide chỉ mở được trong cây tài liệu khóa học. Nếu dùng repo riêng, tra số slide trong deck T3 Day 23 trên LMS.
+| Mốc | Phút | Việc và lý do |
+|---|---:|---|
+| CP0 · T0 | 15 | Kiểm tra môi trường, chạy mock để có kết quả offline lặp lại được |
+| CP1 · T1 | 30 | Gom lỗi từ dev để giả thuyết có bằng chứng |
+| CP2 · T2 | 40 | Chốt ngưỡng và viết guard để giới hạn chỗ được sửa |
+| CP3 · T3 | 35 | Đề xuất một thay đổi, ghi dự đoán, khóa trước khi đo |
+| CP4 · T4 | 40 | So hai bản trên cùng tác vụ để thấy đúng tác động của thay đổi |
+| CP5 · T5 | 25 | Thử release và rollback để chứng minh khôi phục được state |
+| CP6 · T6 | 25 | Sinh bảng từ JSON, viết lập luận để người chấm kiểm lại |
 
-| Mốc | Phút | Việc và lý do | Deck |
-|---|---:|---|---|
-| CP0 · T0 | 15 | Kiểm tra môi trường, chạy mock để có kết quả offline lặp lại được | [Chương 1, slide 4-8][slide-4], [slide 93][slide-93] |
-| CP1 · T1 | 30 | Gom lỗi từ dev để giả thuyết có bằng chứng | [Chương 2, slide 14-20][slide-14], [slide 94][slide-94] |
-| CP2 · T2 | 40 | Chốt ngưỡng và viết guard để giới hạn chỗ được sửa | [Chương 1, slide 4-8][slide-4], [Chương 3, slide 25-29][slide-25], [Chương 8, slide 85-88][slide-85] |
-| CP3 · T3 | 35 | Đề xuất một thay đổi, ghi dự đoán, khóa trước khi đo | [Chương 2, slide 14-20][slide-14], [Chương 4, slide 34-35][slide-34], [Chương 5, slide 45-48][slide-45], [slide 95][slide-95] |
-| CP4 · T4 | 40 | So hai bản trên cùng tác vụ để thấy đúng tác động của thay đổi | [Chương 3, slide 25-29][slide-25], [Chương 8, slide 85-88][slide-85], [slide 96][slide-96] |
-| CP5 · T5 | 25 | Thử release và rollback để chứng minh khôi phục được state | [Chương 8, slide 85-88][slide-85], [slide 96][slide-96] |
-| CP6 · T6 | 25 | Sinh bảng từ JSON, viết lập luận để người chấm kiểm lại | [Slide 97][slide-97] |
-
-**Bị chậm?** Dùng ứng viên mẫu ở CP3 (mất 7 điểm R2) rồi làm tiếp CP4–CP6 theo [CHECKPOINTS](CHECKPOINTS.md).
-
-## Cấu trúc repo
-
-| Thành phần | Vai trò |
-|---|---|
-| `starter/` | Phần bạn viết: gom lỗi, guard, proposer, gate, registry |
-| `harness/`, `evaluator/` | Chạy agent và chấm độc lập. `harness/` cấp sẵn bộ đọc JSON đề xuất và bootstrap CI |
-| `tasks/`, `tests/` | Tác vụ tự sinh, dữ liệu mẫu (fixture) và test công khai |
-| `versions/`, `candidates/` | Snapshot v0, con trỏ `ACTIVE`, ứng viên |
-| `results/`, `submission/` | Bằng chứng cho máy đọc và phần lập luận của bạn |
-| `run.py`, `evaluate.py` | Lệnh chạy và tự chấm công khai |
+**Bị chậm?** Dùng ứng viên mẫu ở CP3 (mất 7 điểm R2) rồi làm tiếp CP4–CP6 theo [GUIDE](docs/GUIDE.md).
 
 ## Quy định và nộp bài
 
-- Chỉ sửa các tệp được phép. `REJECT` đúng vẫn có thể đạt điểm tối đa. Xem [RULES](RULES.md).
-- Nộp những gì, nộp thế nào: [SUBMISSION](SUBMISSION.md).
+- Chỉ sửa các tệp được phép. `REJECT` đúng vẫn có thể đạt điểm tối đa. Xem [RULES](docs/RULES.md).
+- Nộp những gì, nộp thế nào: [SUBMISSION](docs/SUBMISSION.md).
 - Gặp lỗi: [TROUBLESHOOTING](docs/TROUBLESHOOTING.md).
-
-## Liên kết với các ngày khác
-
-- T3 Day 22 giới thiệu reward kiểm chứng được và reward hacking (tối ưu lệch mục tiêu). Lab này dùng evaluator làm phép đo, thêm guard, lock và kiểm tra toàn vẹn quanh vòng lặp.
-- Gateway của T2 Day 23 dùng được làm endpoint OpenAI-compatible ở mode live. Xem [cấu hình](ENVIRONMENT.md).
-- Các bài Track 3 sau và capstone kế thừa: `ACCEPT/REJECT/ERROR`, khóa trước khi đo, rollback kèm state. Việc tích hợp với scaffold ngày 24–30 chưa được kiểm chứng.
-
-[slide-4]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#4
-[slide-14]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#14
-[slide-25]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#25
-[slide-34]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#34
-[slide-45]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#45
-[slide-85]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#85
-[slide-93]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#93
-[slide-94]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#94
-[slide-95]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#95
-[slide-96]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#96
-[slide-97]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#97

@@ -16,7 +16,7 @@ Tìm đúng dấu hiệu bạn đang gặp.
 
 | Dấu hiệu | Cách xử lý |
 |---|---|
-| Lỗi bắt đầu bằng `submission/idea.json …` | Điền đủ các trường theo [GUIDE](../GUIDE.md) mục CP3. `evidence_task_ids` lấy từ `task_ids` của cụm đã chọn trong `results/failure_clusters.json`. |
+| Lỗi bắt đầu bằng `submission/idea.json …` | Điền đủ các trường theo [GUIDE](GUIDE.md) mục CP3. `evidence_task_ids` lấy từ `task_ids` của cụm đã chọn trong `results/failure_clusters.json`. |
 | `Cần một thay đổi mới và thư mục ứng viên chưa tồn tại` | Nếu chưa khóa: xóa `candidates/v1/`, `candidates/v1.diff`, `results/candidate.json`, chạy lại `propose`. |
 | `TODO Tn` | Hàm của mốc đó còn để trống. Chạy test của riêng CP để xem ca lỗi. |
 | Gate `ERROR` | Đọc `results/gate_report.json`. Kiểm lock, đủ cặp, hash, mode. Lock hợp lệ rồi thì chạy `python run.py val --version v1` để sinh lại cả hai nhánh. |
@@ -51,8 +51,3 @@ Tìm đúng dấu hiệu bạn đang gặp.
 
 - Chạy `val --version v0` sẽ ghi đè v0-val. Muốn đổi mode hay đo thêm thì làm ở bản sao.
 - Dùng mock vì API lỗi không bị trừ điểm.
-
-[Cài đặt, slide 93][slide-93] · [Kiểm tra gate, slide 96][slide-96]
-
-[slide-93]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#93
-[slide-96]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#96

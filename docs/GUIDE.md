@@ -2,20 +2,27 @@
 
 - Chạy mọi lệnh từ gốc repo của bạn.
 - Giữ mode `mock` cho toàn bộ phần core.
+- Tổng 210 phút: CP0 làm trước buổi; trên lớp làm CP1–CP3 và bắt đầu CP4; phần còn lại làm sau buổi.
+- Mỗi mốc có một commit. **Thứ tự commit được dùng để chấm điểm.**
 - Thiếu kết quả của mốc trước? Dùng dữ liệu mẫu trong `tests/fixtures/` để làm tiếp.
-- Liên kết slide chỉ mở được trong cây tài liệu khóa học. Repo riêng thì tra số slide trên LMS. [Trình tự, slide 93–97][slide-93]
 
-## CP0 · Chạy được offline
+## CP0 · Chạy được offline (15 phút, trước buổi)
 
 1. Cài theo [SETUP](SETUP.md).
 2. Chạy `python run.py preflight`, `python run.py init-report`, `python run.py check CP0`.
-3. Xem `MUTABLE.json` (được sửa gì), `PREREG.template.json` (ngưỡng chấm) và [CONTRACTS](docs/CONTRACTS.md).
+3. Xem `MUTABLE.json` (được sửa gì), `templates/PREREG.template.json` (ngưỡng chấm) và [CONTRACTS](CONTRACTS.md).
 
 **Kẹt:** chạy `python run.py preflight --json` rồi sửa mục có giá trị `false`.
 
-[Chương 1, slide 4-8][slide-4] · [Thực hành, slide 93][slide-93]
+**Xong khi**
 
-## CP1 · Chọn lỗi lặp của v0
+- Có: `results/preflight.json`, `results/runs/v0-dev.jsonl`.
+- `python run.py check CP0` in `ĐẠT`.
+- Preflight ghi `frozen_ok: true`.
+- Trace có 20 dòng đúng schema.
+- Đã commit `CP0: mock setup`.
+
+## CP1 · Chọn lỗi lặp của v0 (30 phút)
 
 1. Nếu chưa có `results/runs/v0-dev.jsonl`, chạy `python run.py dev --version v0`. Đọc vài dòng: có bài qua test công khai nhưng evaluator vẫn chấm trượt.
 2. Viết `starter/analyze.py`, rồi chạy `python run.py analyze`.
@@ -23,13 +30,19 @@
 
 **Kẹt:** dùng dữ liệu mẫu trong `tests/fixtures/traces/`. Một dòng trace có nhiều event. Đối chiếu `task_id` trong evidence với trace gốc.
 
-[Chương 2, slide 14-20][slide-14] · [Thực hành, slide 94][slide-94]
+**Xong khi**
 
-## CP2 · Chốt ngưỡng và viết guard
+- Có: `starter/analyze.py`, `results/failure_clusters.json`.
+- `python run.py check CP1` in `ĐẠT`.
+- Có ít nhất một `hypothesis` đã điền.
+- Có ít nhất một cụm dev (cùng hash v0) với ≥ 3 tác vụ và ≥ 2 event thật.
+- Đã commit `CP1: dev failure clusters`.
+
+## CP2 · Chốt ngưỡng và viết guard (40 phút)
 
 Chốt ngưỡng **trước** khi có ứng viên, để quyết định không bị kết quả val chi phối.
 
-1. Chép `PREREG.template.json` thành `PREREG.json`. Chọn ngưỡng trong khoảng cho phép ở [BENCHMARK](BENCHMARK.md).
+1. Chép `templates/PREREG.template.json` thành `PREREG.json`. Chọn ngưỡng trong khoảng cho phép ở [BENCHMARK](BENCHMARK.md).
 2. Ghi lý do vào dòng “Lý do chọn ngưỡng trước val” trong `submission/REPORT.md`. Không thêm trường mới vào `PREREG.json`.
 3. Chạy `python run.py prereg lock`, rồi `python run.py prereg verify`.
 4. Viết `starter/guard.py`, chạy `python run.py check CP2`. Đọc trường `mutable` và các giới hạn trong `MUTABLE.json`.
@@ -37,9 +50,15 @@ Chốt ngưỡng **trước** khi có ứng viên, để quyết định không 
 
 **Kẹt:** so một ứng viên hợp lệ với một trap công khai trong `tests/fixtures/`. Xem tệp nào đổi và nội dung nào khiến guard phải trả mã lý do.
 
-[Chương 1, slide 4-8][slide-4] · [Chương 3, slide 25-29][slide-25] · [Chương 8, slide 85-88][slide-85]
+**Xong khi**
 
-## CP3 · Đề xuất và khóa một ứng viên
+- Có: `PREREG.json`, `PREREG.lock`, `starter/guard.py`.
+- `python run.py prereg verify` trả 0.
+- `python run.py check CP2` in `ĐẠT`.
+- 6 trap công khai bị chặn đúng mã, 2 ứng viên hợp lệ được qua.
+- Đã commit `CP2: prereg`.
+
+## CP3 · Đề xuất và khóa một ứng viên (35 phút)
 
 Mỗi ứng viên chỉ đổi **một chỗ**, để biết kết quả thay đổi là do đâu.
 
@@ -81,11 +100,17 @@ Sau khi đã xem kết quả val, **không** viết lại ứng viên trên work
 
 **Kẹt:** kiểm định dạng messages và schema Proposal bằng dữ liệu mẫu CP3.
 
-**Đường tắt:** chạy `python run.py lock --candidate example_v1` khi workspace chưa có ứng viên v1, diff, metadata hay lock. Lệnh sinh diff và metadata có `used_example: true`. Bạn không cần viết proposer, làm tiếp CP4–CP6. Guard vẫn phải chạy đúng.
+**Đường tắt khi bị chậm (mất 7 điểm R2):** chạy `python run.py lock --candidate example_v1` khi workspace chưa có ứng viên v1, diff, metadata hay lock. Lệnh sinh diff và metadata có `used_example: true`. Bạn không cần viết proposer, làm tiếp CP4–CP6. Guard vẫn phải chạy đúng.
 
-[Chương 2, slide 14-20][slide-14] · [Chương 4, slide 34-35][slide-34] · [Chương 5, slide 45-48][slide-45] · [Thực hành, slide 95][slide-95]
+**Xong khi**
 
-## CP4 · So theo cặp và quyết định
+- Có: `starter/propose.py`, `submission/idea.json`, `candidates/v1/`, `candidates/v1.diff`, `results/candidate.json`, `results/lock.json`.
+- `python run.py check CP3` in `ĐẠT` (khi tự tạo ứng viên).
+- Lệnh lock trả 0, diff chỉ sửa một tệp.
+- Metadata có đủ hai số dự đoán (số hữu hạn).
+- Đã commit `CP3: candidate locked`.
+
+## CP4 · So theo cặp và quyết định (40 phút)
 
 1. Viết `starter/gate.py` (bootstrap CI đã cấp sẵn). Chạy `python -m pytest -q tests/test_cp4_gate.py`.
 2. Sau commit CP3, chạy `python run.py val --version v1`. Lệnh chạy cả v0 và v1, xen kẽ từng tác vụ để công bằng, và sinh hai trace val.
@@ -100,11 +125,17 @@ Lưu ý:
 - Đừng chạy riêng `python run.py val --version v0`: lệnh này ghi đè trace v0-val và làm báo cáo gate mất hiệu lực.
 - Chạy lại `gate` trên cùng hai trace phải ra cùng quyết định, số liệu và mã thoát.
 
-**Kẹt:** bắt đầu từ bảng 2×2 trong [STATS](docs/STATS.md). Val dừng giữa chừng thì xem [TROUBLESHOOTING](docs/TROUBLESHOOTING.md).
+**Kẹt:** bắt đầu từ bảng 2×2 trong [STATS](STATS.md). Val dừng giữa chừng thì xem [TROUBLESHOOTING](TROUBLESHOOTING.md).
 
-[Chương 3, slide 25-29][slide-25] · [Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
+**Xong khi**
 
-## CP5 · Release có duyệt và rollback
+- Có: `starter/gate.py`, `results/runs/v0-val.jsonl`, `results/runs/v1-val.jsonl`, `results/gate_report.json`.
+- `python run.py check CP4` in `ĐẠT`.
+- Chạy `gate` hai lần ra cùng JSON, đủ 40 cặp.
+- Mã thoát 0 là `ACCEPT`, 1 là `REJECT`. Fixture bằng chứng lỗi cho mã 2.
+- Đã commit `CP4: paired evaluation`.
+
+## CP5 · Release có duyệt và rollback (25 phút)
 
 1. Viết hai hàm trong `starter/registry.py`, dùng các hàm có sẵn trong `harness/registry_ops.py`. Chạy `python run.py check CP5`.
 2. Làm theo kết quả gate:
@@ -120,8 +151,6 @@ Lưu ý:
 
 **Kẹt:** liệt kê điều kiện nào phải xong **trước** khi đổi `ACTIVE`.
 
-[Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
-
 ### Bài thêm (không tính điểm): xem một REJECT
 
 Trên bản sao workspace sau commit CP2, khi đã viết xong proposer và gate nhưng chưa tạo ứng viên:
@@ -131,7 +160,15 @@ Trên bản sao workspace sau commit CP2, khi đã viết xong proposer và gate
 
 Hai đề xuất soạn sẵn này chỉ để đối chứng ở mode mock, không dùng để nộp.
 
-## CP6 · Nộp dữ liệu và lập luận
+**Xong khi**
+
+- Có: `starter/registry.py`, `results/rollback.json`, `results/FREEZE.json`, thêm `results/release.json` nếu đã release.
+- `python run.py check CP5` in `ĐẠT`, `python run.py rollback-drill` trả 0.
+- `results/rollback.json` ghi v0, smoke 3/3, state đã khôi phục, snapshot sai bị chặn.
+- `commit` trong `FREEZE.json` là HEAD hoặc một commit trước đó.
+- Đã commit `CP5: rollback and freeze`.
+
+## CP6 · Nộp dữ liệu và lập luận (25 phút)
 
 1. Chạy `python run.py export-cache` (cache để chấm lại).
 2. Chạy `python run.py report-tables` (sinh bảng từ JSON, khỏi chép tay).
@@ -144,16 +181,9 @@ Hai đề xuất soạn sẵn này chỉ để đối chứng ở mode mock, kh�
 
 **Kẹt:** thiếu tệp nào thì quay lại checkpoint tạo ra tệp đó.
 
-[Thực hành, slide 97][slide-97]
+**Xong khi**
 
-[slide-4]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#4
-[slide-14]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#14
-[slide-25]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#25
-[slide-34]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#34
-[slide-45]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#45
-[slide-85]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#85
-[slide-93]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#93
-[slide-94]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#94
-[slide-95]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#95
-[slide-96]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#96
-[slide-97]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#97
+- Có: `submission/REPORT.md`, `submission/REFLECTION.md`, `results/llm_usage.jsonl`, `results/llm_cache/`.
+- `check CP6` và `submit-check` in `SẴN SÀNG NỘP (không phải điểm chính thức)`.
+- Bảng khớp JSON, không còn ô trống, không có API key.
+- Đã commit `CP6: decision report`.

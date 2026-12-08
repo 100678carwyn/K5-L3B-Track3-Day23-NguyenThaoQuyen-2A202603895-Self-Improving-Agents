@@ -22,14 +22,14 @@
   <text x="43" y="194" class="lane">Tầng tối ưu</text>
   <text x="43" y="339" class="lane">Tầng phát hành</text>
 
-  <path class="flow" d="M156 97h72v111"/>
-  <path class="flow" d="M350 242h20v145h24"/>
-  <path class="flow" d="M546 387h17V242h18"/>
+  <path class="flow" d="M170 97h58v111"/>
+  <path class="flow" d="M350 242h18v145h20"/>
+  <path class="flow" d="M564 387h8V242h10"/>
   <path class="flow" d="M732 242h18v145h20"/>
   <path class="flow" d="M918 387h18"/>
   <path class="flow" d="M1071 387h19"/>
 
-  <rect class="node" x="42" y="64" width="114" height="66" rx="8"/>
+  <rect class="node" x="42" y="64" width="128" height="66" rx="8"/>
   <text class="stage" x="55" y="92">T0 · Cài đặt</text>
   <text class="detail" x="55" y="113">Trace v0 dev</text>
 
@@ -37,9 +37,9 @@
   <text class="stage" x="215" y="237">T1 · Gom lỗi</text>
   <text class="detail" x="215" y="258">Cụm trace dev</text>
 
-  <rect class="node" x="395" y="354" width="151" height="66" rx="8"/>
-  <text class="stage" x="410" y="382">T2 · Chốt ngưỡng</text>
-  <text class="detail" x="410" y="403">PREREG và guard</text>
+  <rect class="node" x="388" y="354" width="176" height="66" rx="8"/>
+  <text class="stage" x="400" y="382">T2 · Chốt ngưỡng</text>
+  <text class="detail" x="400" y="403">PREREG và guard</text>
 
   <rect class="node" x="582" y="209" width="150" height="66" rx="8"/>
   <text class="stage" x="597" y="237">T3 · Đề xuất v1</text>

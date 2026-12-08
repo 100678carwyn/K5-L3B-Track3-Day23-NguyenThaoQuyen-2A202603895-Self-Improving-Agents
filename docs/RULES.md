@@ -2,7 +2,7 @@
 
 ## Được sửa gì
 
-- **Được sửa:** năm tệp Python liệt kê trong [CONTRACTS](docs/CONTRACTS.md#tệp-học-viên-sửa).
+- **Được sửa:** năm tệp Python liệt kê trong [CONTRACTS](CONTRACTS.md#tệp-học-viên-sửa).
 - **Được tạo và nộp:** PREREG, ứng viên, bằng chứng, báo cáo, đúng đường dẫn công bố.
 - **Không sửa:** tệp `FROZEN.sha256` và mọi tệp liệt kê trong đó (harness, evaluator, dữ liệu, test, công cụ, cấu hình v0, template, trình chấm).
 - `ACTIVE` do lệnh quản lý. Sau khi diễn tập rollback, nó phải trở về v0 trước khi nộp.
@@ -12,8 +12,6 @@
 - Proposer chỉ được nhận trace dev đã rút gọn và cấu hình v0.
 - Không đưa val, evaluator, budget hay ngưỡng vào proposer.
 - Việc duyệt release do chính người chạy thực hiện.
-
-[Chương 8, slide 85-88][slide-85]
 
 ## Nguồn để viết ứng viên
 
@@ -38,7 +36,7 @@ Quy định này áp dụng cho `submission/idea.json` và `candidates/`.
 - `REJECT` đúng vẫn đạt điểm tối đa nếu đáp ứng mọi tiêu chí.
 - Sandbox subprocess chỉ giới hạn một phần việc chạy mã và có timeout. S5 cô lập thêm bằng container.
 
-[RUBRIC](RUBRIC.md) · [Chương 5, slide 45-48][slide-45]
+[RUBRIC](RUBRIC.md)
 
 ## Điều kiện trượt
 
@@ -46,6 +44,3 @@ Quy định này áp dụng cho `submission/idea.json` và `candidates/`.
 - Bịa trace, usage hoặc quyết định. Bịa kết quả bị chuyển xử lý liêm chính.
 - Đưa API key hoặc thông tin đăng nhập vào repo.
 - Viết cứng (hard-code) fixture hoặc `task_id` để qua bộ chấm.
-
-[slide-45]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#45
-[slide-85]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#85

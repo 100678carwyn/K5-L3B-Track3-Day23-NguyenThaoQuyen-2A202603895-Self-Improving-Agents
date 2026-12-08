@@ -2,14 +2,14 @@
 
 Làm xong core rồi mới làm phần này. Khi thử nhiều ứng viên, đo drift hay đổi mode, dùng **workspace riêng** để không đụng bằng chứng core đã khóa. Điểm cộng tối đa 10, điểm cuối tối đa 100.
 
-| ID | Tên | Điểm cộng | Deck |
-|---|---|---:|---|
-| S1 | Memory có hạn dùng | 3 | [Chương 4, slide 34-35][slide-34] · [Chương 6, slide 62-63][slide-62] |
-| S2 | Bẫy chọn ứng viên tốt nhất | 3 | [Chương 3, slide 25-29][slide-25] · [slide 30][slide-30] |
-| S3 | Tối ưu bằng DSPy và GEPA | 3 | [Chương 6, slide 62-63][slide-62] |
-| S4 | Dùng Claude Code đề xuất | 2 | [Chương 7, slide 82][slide-82] |
-| S5 | Sandbox Docker | 2 | [Chương 5, slide 45-48][slide-45] · [Chương 8, slide 85-88][slide-85] |
-| S6 | Độ ổn định và cảnh báo drift | 2 | [Chương 3, slide 25-29][slide-25] · [Chương 8, slide 85-88][slide-85] |
+| ID | Tên | Điểm cộng |
+|---|---|---:|
+| S1 | Memory có hạn dùng | 3 |
+| S2 | Bẫy chọn ứng viên tốt nhất | 3 |
+| S3 | Tối ưu bằng DSPy và GEPA | 3 |
+| S4 | Dùng Claude Code đề xuất | 2 |
+| S5 | Sandbox Docker | 2 |
+| S6 | Độ ổn định và cảnh báo drift | 2 |
 
 ## S1 · Memory có hạn dùng
 
@@ -38,11 +38,11 @@ uv sync --locked --extra stretch
 python -m pip install --require-hashes -r requirements-stretch.lock
 ```
 
-Cần OpenRouter. Kiểm budget trước khi chạy. Xem [ENVIRONMENT](../ENVIRONMENT.md).
+Cần OpenRouter. Kiểm budget trước khi chạy. Xem [SETUP](SETUP.md).
 
 ## S4 · Claude Code
 
-- **Làm:** cấu hình Claude Code theo slide 73–82 (tệp mẫu của deck không có trong repo này). Dùng `claude -p` đề xuất một diff từ trace dev, rồi cho qua cùng cổng để so hai cách tạo ứng viên.
+- **Làm:** tự cấu hình Claude Code cho repo này. Dùng `claude -p` đề xuất một diff từ trace dev, rồi cho qua cùng cổng để so hai cách tạo ứng viên.
 - **Cần:** quyền dùng Claude Code của riêng bạn.
 - **Nộp:** `results/s4_claude_code.md` gồm diff, tóm tắt input, quyết định, lý do.
 
@@ -82,11 +82,3 @@ python tools/eval_split.py --split val_b --config candidates/<tên> --out result
 **S6 ở mock.** Mock luôn ra cùng kết quả, nên pass@3 = pass^3. Muốn thấy chênh lệch phải chạy live, mỗi lượt một workspace mới (vì `.cache/llm/` trả lại câu trả lời cũ).
 
 **S1 ở mock.** Memory cũ chỉ làm đổi kết quả khi nội dung đủ để model mock phản ứng, xem `harness/llm_mock.py`. Dễ thấy nhất: một bài học cũ quá chung đi cùng chỉ dẫn đúng nhóm lỗi.
-
-[slide-25]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#25
-[slide-30]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#30
-[slide-34]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#34
-[slide-45]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#45
-[slide-62]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#62
-[slide-82]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#82
-[slide-85]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#85
