@@ -1,0 +1,72 @@
+
+<!-- ============ BẮT ĐẦU ============ -->
+<section class="board cover" id="start" data-sec="s0" data-group="Bắt đầu" data-title="Lab 23 trong một câu" style="--c:var(--s0);--ct:var(--s0t)">
+  <div class="hero">
+    <div class="col">
+      <div class="kick mono">LAB 23 · t3d23 · cá nhân · mode mock · 0 USD</div>
+      <h1>Cho agent tự sửa mình.<br><span>Chỉ nhận khi chứng minh được.</span></h1>
+      <p class="lede">Một agent hay mắc cùng một kiểu lỗi. Bạn tìm kiểu lỗi đó, nghĩ ra <b>một</b> thay đổi, rồi chứng minh nó tốt hơn bằng một phép đo bạn đã khoá từ trước. Lab có sẵn một agent sửa lỗi <code>minilib</code> để bạn tập; cùng vòng này áp được cho agent, environment hay model của chính bạn.</p>
+      <div class="stats">
+        <div class="stat"><b>9/20</b><span>v0 đạt trên dev</span></div>
+        <div class="stat"><b>40</b><span>cặp v0–v1 trên val</span></div>
+        <div class="stat"><b>1</b><span>thay đổi mỗi ứng viên</span></div>
+        <div class="stat"><b>0 USD</b><span>core chạy offline</span></div>
+      </div>
+      <div class="ctaRow">
+        <button class="btn" type="button" data-go="rules">Luật chơi →</button>
+        <button class="btn ghost" type="button" data-go="yours">Áp dụng vào bài của bạn</button>
+        <span class="muted small">Phím <kbd>←</kbd> <kbd>→</kbd> để chuyển, <kbd>/</kbd> để tìm, <kbd>D</kbd> để đổi sáng/tối.</span>
+      </div>
+    </div>
+    <div class="col heroFig">
+      <svg viewBox="0 0 560 420" class="fig" id="heroLoop" role="img" aria-label="Vòng tự cải tiến: v0 làm bài, gom lỗi, đề xuất v1, gate quyết định nhận hay giữ v0">
+        <defs>
+          <marker id="hA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker>
+        </defs>
+        <path id="heroPath" d="M140 90 H420 Q470 90 470 140 V280 Q470 330 420 330 H140 Q90 330 90 280 V140 Q90 90 140 90Z" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <g class="hn" data-i="0"><rect x="40" y="58" width="150" height="64" rx="14"/><text x="115" y="86" text-anchor="middle" class="t1">v0 làm bài</text><text x="115" y="106" text-anchor="middle" class="t2">20 tác vụ dev</text></g>
+        <g class="hn" data-i="1"><rect x="370" y="58" width="150" height="64" rx="14"/><text x="445" y="86" text-anchor="middle" class="t1">Gom lỗi lặp</text><text x="445" y="106" text-anchor="middle" class="t2">≥ 3 tác vụ / cụm</text></g>
+        <g class="hn" data-i="2"><rect x="370" y="178" width="150" height="64" rx="14"/><text x="445" y="206" text-anchor="middle" class="t1">Đề xuất v1</text><text x="445" y="226" text-anchor="middle" class="t2">đúng 1 thay đổi</text></g>
+        <g class="hn" data-i="3"><rect x="370" y="298" width="150" height="64" rx="14"/><text x="445" y="326" text-anchor="middle" class="t1">Guard + khoá</text><text x="445" y="346" text-anchor="middle" class="t2">trước khi đo</text></g>
+        <g class="hn" data-i="4"><rect x="40" y="298" width="150" height="64" rx="14"/><text x="115" y="326" text-anchor="middle" class="t1">So cặp trên val</text><text x="115" y="346" text-anchor="middle" class="t2">40 cặp, cùng tác vụ</text></g>
+        <g class="hn gate" data-i="5"><rect x="40" y="178" width="150" height="64" rx="14"/><text x="115" y="206" text-anchor="middle" class="t1">Gate</text><text x="115" y="226" text-anchor="middle" class="t2" id="heroVerdict">ACCEPT / REJECT</text></g>
+        <circle id="heroDot" r="9" cx="140" cy="90" fill="var(--c)"/>
+        <circle cx="280" cy="210" r="58" fill="var(--s0t)"/>
+        <text x="280" y="196" text-anchor="middle" class="t3">model</text>
+        <text x="280" y="214" text-anchor="middle" class="t3">đóng băng</text>
+        <text x="280" y="236" text-anchor="middle" class="t4">đổi: prompt ·</text>
+        <text x="280" y="251" text-anchor="middle" class="t4">skill · memory</text>
+      </svg>
+    </div>
+  </div>
+  <div class="parts"><div class="track" id="mapTrack" aria-label="Bảy mốc, bấm để mở"></div></div>
+</section>
+
+<section class="board" id="rules" data-sec="s1" data-group="Bắt đầu" data-title="Luật chơi: cố định và tự do" style="--c:var(--s1);--ct:var(--s1t)">
+  <div class="head"><div class="grow">
+    <div class="kick">Luật chơi</div>
+    <h2>Bốn điều cố định. Còn lại là của bạn.</h2>
+    <p class="lede">Lab chỉ giữ chặt những gì làm cho phép đo đáng tin. Cách bạn tìm lỗi, ý tưởng cải tiến, ngưỡng, và lập luận trong báo cáo đều do bạn chọn.</p>
+  </div></div>
+  <div class="body c2">
+    <div class="card"><span class="lbl">Cố định</span>
+      <ol class="rulez">
+        <li><b>Thước đo không đổi.</b> Tác vụ, test và evaluator đóng băng. Chỉ agent được thay đổi.</li>
+        <li><b>Học ở dev, quyết ở val.</b> Không đọc tập dùng để quyết định khi tìm ý tưởng.</li>
+        <li><b>Một thay đổi mỗi vòng.</b> Để biết chắc thay đổi nào gây ra kết quả.</li>
+        <li><b>Khoá trước, đo sau.</b> Ngưỡng và ứng viên được commit trước khi chạy val.</li>
+      </ol>
+    </div>
+    <div class="card tint"><span class="lbl">Bạn quyết định</span>
+      <ul class="t">
+        <li>Nhìn lỗi theo cách nào, gom theo tiêu chí gì.</li>
+        <li>Sửa chỗ nào: prompt, một skill, hay memory. Viết bài học ra sao.</li>
+        <li>Ngưỡng nào là “đủ tốt” và vì sao, trong khoảng cho phép.</li>
+        <li>Guard nên chặn những gì; bạn nghĩ ra bẫy nào khác.</li>
+        <li>Dùng mock, model thật, coding agent hay DSPy/GEPA để đề xuất.</li>
+        <li>Áp vòng này lên lab này, hay lên agent của bạn (board cuối).</li>
+      </ul>
+      <p class="small muted" style="margin-top:.8em">Cài đặt: <code>docs/SETUP.md</code>. Cần biết chính xác hàm nào, tệp nào: <code>docs/CONTRACTS.md</code>. Guide này chỉ vẽ bản đồ.</p>
+    </div>
+  </div>
+</section>

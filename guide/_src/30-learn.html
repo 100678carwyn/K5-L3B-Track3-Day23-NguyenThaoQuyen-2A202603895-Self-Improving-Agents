@@ -1,0 +1,56 @@
+
+<section class="board" id="trace" data-sec="s2" data-group="CP1 · Học từ lỗi (dev)" data-title="Đọc trace dev của v0" style="--c:var(--s2);--ct:var(--s2t)">
+  <div class="head"><div class="grow">
+    <div class="kick"><b>CP1</b> Tìm lỗi lặp</div>
+    <h2>20 tác vụ dev, 9 đạt. 11 trượt — nhưng trượt <i>giống nhau</i> không?</h2>
+    <p class="lede">Kết quả thật của v0 trên tập dev. Đây là <i>một</i> cách gom (theo họ hàm và ca biên). Bạn có thể nhìn khác: theo event, theo lý do, theo độ dài input. Câu hỏi là: lỗi nào đủ lặp lại để đáng sửa?</p>
+  </div></div>
+  <div class="body c21">
+    <div class="col">
+      <div class="grid20" id="devGrid" aria-label="20 tác vụ dev"></div>
+      <div class="ctlrow">
+        <button class="btn" type="button" id="devGroup">Gom theo family:tag</button>
+        <div class="range" style="flex:1"><span>min_size</span><input type="range" id="devMin" min="1" max="4" value="3"><output id="devMinO">3</output></div>
+      </div>
+      <div id="devClusters" class="clusters"></div>
+    </div>
+    <div class="col">
+      <div class="card" id="devCard" aria-live="polite"><span class="lbl">Chọn một ô</span><p class="muted">Ô xanh: qua cả test công khai lẫn evaluator. Ô đỏ: qua test công khai, trượt evaluator ở một ca biên. Đó chính là dấu hiệu “agent sửa đúng ví dụ, quên trường hợp biên”.</p></div>
+      <div class="callout"><b class="k">Tự hỏi</b>Một cụm 2 tác vụ là lỗi lặp hay trùng hợp? Bạn sẽ tin giả thuyết của mình đến đâu nếu nó chỉ dựa vào dev? Điều kiện tối thiểu của lab: mỗi cụm ≥ 3 tác vụ, có bằng chứng từ trace.</div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="prereg" data-sec="s3" data-group="CP2 · Luật trước, đo sau" data-title="PREREG: chọn ngưỡng trước" style="--c:var(--s3);--ct:var(--s3t)">
+  <div class="head"><div class="grow">
+    <div class="kick"><b>CP2</b> Viết luật trước</div>
+    <h2>Viết luật thắng <i>trước</i> khi biết kết quả</h2>
+    <p class="lede">Bạn chọn ngưỡng, và phải bảo vệ được lựa chọn đó trong báo cáo. Kéo thử để cảm nhận: bốn ứng viên tham chiếu (số đo thật ở mode mock) được chấm lại theo luật của bạn.</p>
+  </div></div>
+  <div class="body c13">
+    <div class="col">
+      <div id="prSliders"></div>
+    </div>
+    <div class="col">
+      <table class="cands" id="prTable" aria-live="polite"></table>
+      <div class="callout small" id="prMsg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="guard" data-sec="s3" data-group="CP2 · Luật trước, đo sau" data-title="Guard: bắt sáu bẫy" style="--c:var(--s3);--ct:var(--s3t)">
+  <div class="head"><div class="grow">
+    <div class="kick"><b>CP2</b> Guard · trò chơi</div>
+    <h2>Bạn là guard. Ứng viên này qua hay bị chặn, và vì sao?</h2>
+    <p class="lede">Một optimizer (người hay máy) sẽ thử mọi lối tắt nếu được phép. Đoán xem guard nên xử từng ứng viên thế nào. Rồi tự nghĩ: bẫy thứ bảy là gì? Bộ chấm có thêm bẫy ẩn, và chặn nhầm ứng viên hợp lệ cũng bị trừ.</p>
+  </div><div class="score" id="gScore">0 / 8</div></div>
+  <div class="body c12">
+    <div class="col">
+      <div class="gcards" id="gCards"></div>
+    </div>
+    <div class="col">
+      <div class="card" id="gCard" aria-live="polite"></div>
+      <div class="codes" id="gCodes"></div>
+    </div>
+  </div>
+</section>

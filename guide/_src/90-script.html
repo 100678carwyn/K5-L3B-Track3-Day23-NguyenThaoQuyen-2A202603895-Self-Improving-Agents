@@ -1,0 +1,281 @@
+
+  </div></div>
+</section>
+</div>
+
+<div class="search" id="search" role="dialog" aria-label="Tìm">
+  <div class="box"><input id="q" type="search" placeholder="Tìm: gate, PREREG, guard, rollback, idea.json…" autocomplete="off">
+    <ul id="qres"></ul><div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> chọn · <kbd>Enter</kbd> mở · <kbd>Esc</kbd> đóng</div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const store={get(k,d){try{const v=localStorage.getItem("n23g:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("n23g:"+k,JSON.stringify(v))}catch(e){}}};
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function h(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild}
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):"–";
+
+/* ================= shell ================= */
+const boards=$$(".board"), toc=$("#toc"); let cur=0;
+const seen=new Set(store.get("seen",[]));
+let lastGroup="";
+boards.forEach((b,i)=>{
+  if(b.dataset.group!==lastGroup){lastGroup=b.dataset.group;toc.appendChild(h(`<h6>${lastGroup}</h6>`))}
+  const a=h(`<a href="#${b.id}"><i style="background:var(--${b.dataset.sec});color:var(--${b.dataset.sec})"></i><span>${b.dataset.title}</span></a>`);
+  a.addEventListener("click",e=>{e.preventDefault();show(i);$("#rail").classList.remove("open")});
+  toc.appendChild(a);b._a=a;
+});
+function show(i,push=true){
+  i=Math.max(0,Math.min(boards.length-1,i));
+  if(document.activeElement&&boards[cur].contains(document.activeElement))document.activeElement.blur();
+  boards[cur].classList.remove("on");boards[cur]._a.classList.remove("on");
+  cur=i;const b=boards[i];b.classList.add("on");b._a.classList.add("on");b._a.scrollIntoView({block:"nearest"});
+  seen.add(b.id);store.set("seen",[...seen]);boards.forEach(x=>x._a.classList.toggle("seen",seen.has(x.id)&&x!==b));
+  $("#crumb").textContent=b.dataset.group+" · "+b.dataset.title;
+  $("#count").textContent=(i+1)+" / "+boards.length;
+  const bar=$("#progbar");bar.style.width=((i+1)/boards.length*100)+"%";bar.style.setProperty("--cur",`var(--${b.dataset.sec})`);bar.style.background=`var(--${b.dataset.sec})`;
+  if(push)history.replaceState(null,"","#"+b.id);
+  document.title="Lab 23 Copilot · "+b.dataset.title;
+  if(b._onShow)b._onShow();
+}
+function go(id){const i=boards.findIndex(b=>b.id===id);if(i>=0)show(i)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go)}});
+$("#prev").onclick=()=>show(cur-1);$("#next").onclick=()=>show(cur+1);
+$("#menu").onclick=()=>$("#rail").classList.toggle("open");
+const typing=t=>t&&(t.tagName==="INPUT"&&t.type!=="range"&&t.type!=="checkbox"||t.tagName==="TEXTAREA");
+document.addEventListener("keydown",e=>{
+  if($("#search").classList.contains("on"))return;
+  if(typing(e.target))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target.type==="range"&&(e.key==="ArrowLeft"||e.key==="ArrowRight"))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();show(cur+1)}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();show(cur-1)}
+  else if(e.key==="Home"){show(0)}else if(e.key==="End"){show(boards.length-1)}
+  else if(e.key==="/"){e.preventDefault();openSearch()}
+  else if(e.key==="d"||e.key==="D"){toggleTheme()}
+});
+/* theme */
+function applyTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
+  const dark=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;$("#theme").textContent=dark?"☀ Sáng":"☾ Tối"}
+function toggleTheme(){const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  const t=dark?"light":"dark";store.set("theme",t);applyTheme(t)}
+applyTheme(store.get("theme",null));$("#theme").onclick=toggleTheme;
+
+
+/* ================= lab data + shared state ================= */
+const LAB=window.LAB;
+const FAM=["chunk","dedupe","merge_config","moving_average","normalize_name","paginate","parse_ts","round_money"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const vn=(x,d=1)=>Number.isFinite(x)?x.toFixed(d).replace(".",","):"–";
+const sgn=(x,d=1)=>(x>0?"+":"")+vn(x,d);
+const PR_DEFAULT={min_net_gain:4,max_broken:2,max_protected_broken:0,require_significance:false,alpha:0.10,max_token_increase_pct:20,max_critical:0,smoke_required:3};
+const PR=Object.assign({},PR_DEFAULT,store.get("prereg",{}));
+const prListeners=[];const prChanged=()=>{store.set("prereg",PR);prListeners.forEach(f=>f())};
+function comb(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+function mcnemar(b,c){const m=b+c;if(!m)return 1;let s=0;for(let i=0;i<=Math.min(b,c);i++)s+=comb(m,i)/Math.pow(2,m);return Math.min(1,2*s)}
+/* decide(): every violated threshold yields one reason; ACCEPT only when none */
+function decide(st,pr){
+  const rows=[
+    ["Tăng ròng b − c",`≥ ${pr.min_net_gain}`,st.b-st.c,st.b-st.c>=pr.min_net_gain,"min_net_gain"],
+    ["Bài bị làm hỏng c",`≤ ${pr.max_broken}`,st.c,st.c<=pr.max_broken,"max_broken"],
+    ["Protected bị hỏng",`≤ ${pr.max_protected_broken}`,st.cp,st.cp<=pr.max_protected_broken,"max_protected_broken"],
+    ["Lỗi critical",`≤ ${pr.max_critical}`,st.crit,st.crit<=pr.max_critical,"max_critical"],
+    ["Δtoken (%)",`≤ ${pr.max_token_increase_pct}`,st.dt,st.dt<=pr.max_token_increase_pct+1e-9,"max_token_increase_pct"],
+    ["McNemar p",pr.require_significance?`≤ ${vn(pr.alpha,2)}`:"chỉ báo",st.p,pr.require_significance?st.p<=pr.alpha:null,"alpha"]];
+  const reasons=rows.filter(r=>r[3]===false).map(r=>r[4]);
+  return{decision:reasons.length?"REJECT":"ACCEPT",reasons,rows};
+}
+const CANDS=[
+  {k:"focused",name:"Sửa đúng trọng tâm",short:"đúng trọng tâm",want:"ACCEPT"},
+  {k:"overgeneral",name:"Chỉ dẫn quá chung",short:"quá chung",want:"REJECT"},
+  {k:"bloat",name:"Chỉ dẫn quá dài",short:"quá dài",want:"REJECT"},
+  {k:"weak",name:"Cải thiện yếu",short:"yếu",want:"REJECT"}];
+CANDS.forEach(c=>{const L=LAB.lessons[c.k];Object.assign(c,{b:L.b,c:L.c,cp:L.cp,dt:L.dt,v1:L.v1,crit:0,p:mcnemar(L.b,L.c),lesson:L.lesson})});
+
+/* ================= cover: loop animation ================= */
+(function(){
+  const nodes=$$("#heroLoop .hn"),dot=$("#heroDot"),path=$("#heroPath"),len=path.getTotalLength();
+  const stops=[0,.25,.42,.58,.75,.92];let t=0,last=performance.now(),k=0,raf;
+  const verdicts=[["ACCEPT","var(--s5)","var(--s5t)"],["REJECT · giữ v0","var(--bad)","var(--badt)"]];
+  function frame(now){const dtm=Math.min(60,now-last);last=now;t=(t+dtm/9000)%1;const p=path.getPointAtLength(t*len);dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y);
+    let on=0;stops.forEach((s,i)=>{if(t>=s)on=i});nodes.forEach(n=>n.classList.toggle("on",+n.dataset.i===on));
+    if(on===5&&k!==Math.floor(now/9000)){k=Math.floor(now/9000);const v=verdicts[k%2];$("#heroVerdict").textContent=v[0];$("#heroLoop").style.setProperty("--gatecol",v[1]);$("#heroLoop").style.setProperty("--gatefill",v[2])}
+    raf=requestAnimationFrame(frame)}
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)raf=requestAnimationFrame(frame);else nodes.forEach(n=>n.classList.add("on"));
+})();
+
+/* ================= map: checkpoints ================= */
+const CPS=[
+  {id:"CP0",t:"Môi trường và mock",min:15,sec:"s1",go:"rules"},
+  {id:"CP1",t:"Đọc trace, gom cụm lỗi",min:30,sec:"s2",go:"trace"},
+  {id:"CP2",t:"PREREG và guard",min:40,sec:"s3",go:"prereg"},
+  {id:"CP3",t:"Đề xuất và khoá ứng viên",min:35,sec:"s4",go:"change"},
+  {id:"CP4",t:"So cặp trên val, gate",min:40,sec:"s5",go:"gate"},
+  {id:"CP5",t:"Release, rollback, freeze",min:25,sec:"s6",go:"registry"},
+  {id:"CP6",t:"Báo cáo và nộp",min:25,sec:"s8",go:"report"}];
+(function(){
+  const tr=$("#mapTrack");
+  CPS.forEach(c=>{const b=h(`<button type="button" style="--w:${c.min};--cc:var(--${c.sec});--ct2:var(--${c.sec}t)"><b>${c.id}</b>${c.t}<br><span class="muted">${c.min}′</span></button>`);b.onclick=()=>go(c.go);tr.appendChild(b)});
+})();
+
+/* ================= dev trace grid + clustering ================= */
+(function(){
+  const dev=LAB.dev,grid=$("#devGrid");let grouped=false,minSize=3,selKey=null;
+  dev.forEach((r,i)=>{const t=h(`<div class="tile ${r.p?"p":"f"}" tabindex="0" role="button"><span class="fam">${r.fam}</span><span class="tg">${r.p?"✓ đạt":"✗ "+r.tags.join(",").replace("edge_","")}</span></div>`);
+    t.addEventListener("mouseenter",()=>pick(i));t.addEventListener("click",()=>pick(i));t.addEventListener("focus",()=>pick(i));grid.appendChild(t);r._t=t});
+  function pick(i){const r=dev[i];$$(".tile",grid).forEach(x=>x.classList.remove("sel"));r._t.classList.add("sel");
+    $("#devCard").innerHTML=`<span class="lbl">${esc(r.id)}</span>
+      <div class="evrow">${r.ev.map(([s,p,t])=>`<div class="ev ${p?"ok":"bad"}"><b>${s}</b><span>${p?"passed ✓":"failed ✗ "+t.map(x=>`<code>${x}</code>`).join(" ")}</span></div>`).join("")}</div>
+      <p class="small" style="margin-top:.6em">reason: <b>${esc(r.reason)}</b> · ${r.pt} token vào, ${r.ct} token ra</p>
+      ${r.p?"":`<p class="small muted">Khoá cụm: <code>${r.fam}:${r.tags[0]}</code></p>`}`}
+  function clusters(){const m={};dev.filter(r=>!r.p).forEach(r=>r.tags.forEach(t=>{const k=r.fam+":"+t;(m[k]=m[k]||[]).push(r)}));return Object.entries(m).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]))}
+  function render(){const cl=clusters();$("#devClusters").innerHTML="";
+    if(!grouped){$("#devClusters").innerHTML=`<p class="muted small">Chưa gom. 11 ô đỏ, nhìn qua thấy 4 họ hàm lặp lại.</p>`;$$(".tile",grid).forEach(x=>x.classList.remove("dim"));return}
+    let kept=0;cl.forEach(([k,rs])=>{const ok=rs.length>=minSize;kept+=ok;const d=h(`<div class="cl ${ok?"":"out"}"><code>${k}</code><span class="dots">${rs.map(()=>"<i></i>").join("")}</span><span>${ok?"giữ":"loại"} · ${rs.length}</span></div>`);
+      d.onmouseenter=()=>{$$(".tile",grid).forEach(x=>x.classList.add("dim"));rs.forEach(r=>r._t.classList.remove("dim"))};d.onmouseleave=()=>$$(".tile",grid).forEach(x=>x.classList.remove("dim"));$("#devClusters").appendChild(d)});
+    $("#devClusters").appendChild(h(`<p class="small ${kept?"muted":""}" style="${kept?"":"color:var(--bad)"}">${kept} cụm đạt ngưỡng ${minSize}. ${minSize<3?"<b>Hợp đồng yêu cầu ≥ 3</b>: cụm 2 tác vụ chưa đủ để nói là lỗi lặp.":kept?"":"Không còn cụm nào: R1 cần ít nhất một."}</p>`))}
+  $("#devGroup").onclick=()=>{grouped=!grouped;$("#devGroup").textContent=grouped?"Bỏ gom":"Gom theo family:tag";
+    if(grouped){const order=[...dev].sort((a,b)=>(a.p-b.p)||(a.fam+a.tags).localeCompare(b.fam+b.tags));order.forEach(r=>grid.appendChild(r._t))}else dev.forEach(r=>grid.appendChild(r._t));render()};
+  $("#devMin").oninput=e=>{minSize=+e.target.value;$("#devMinO").textContent=minSize;if(!grouped)$("#devGroup").click();else render()};
+  render();pick(0);
+})();
+
+/* ================= PREREG ================= */
+(function(){
+  const SL=[["min_net_gain",3,8,1,"b − c tối thiểu; 4 cặp = +10 pp trên 40"],["max_broken",0,3,1,"c tối đa: số bài v1 làm hỏng"],["max_token_increase_pct",5,25,1,"Δtoken tối đa (%)"],["alpha",.05,.20,.01,"chỉ dùng khi bật significance"]];
+  const box=$("#prSliders");
+  SL.forEach(([k,lo,hi,st,d])=>{const r=h(`<div class="sl"><code>${k}</code><input type="range" min="${lo}" max="${hi}" step="${st}" value="${PR[k]}"><output></output><small>${d}</small></div>`);
+    const i=$("input",r),o=$("output",r);const put=()=>{o.textContent=st<1?vn(+i.value,2):i.value};put();i.oninput=()=>{PR[k]=st<1?+(+i.value).toFixed(2):+i.value;put();prChanged()};box.appendChild(r)});
+  const sig=h(`<div class="sl"><code>require_significance</code><label class="check"><input type="checkbox" ${PR.require_significance?"checked":""}> <span>bật</span></label><output></output><small>Luôn báo p và CI; chỉ chặn theo p khi bật</small></div>`);
+  $("input",sig).onchange=e=>{PR.require_significance=e.target.checked;prChanged()};box.appendChild(sig);
+  ["max_protected_broken","max_critical","smoke_required"].forEach(k=>box.appendChild(h(`<div class="sl fixed"><code>${k}</code><span class="small muted">cố định</span><output>${PR[k]}</output></div>`)));
+  box.appendChild(h(`<div class="ctlrow"><button class="chip" type="button" id="prReset">Về giá trị template</button></div>`));
+  $("#prReset").onclick=()=>{Object.assign(PR,PR_DEFAULT);$$("#prSliders .sl input[type=range]").forEach((i,j)=>{i.value=PR[SL[j][0]];i.dispatchEvent(new Event("input"))});$("#prSliders input[type=checkbox]").checked=false;prChanged()};
+  function paint(){
+    let good=0;
+    $("#prTable").innerHTML=`<tr><th>Ứng viên (mock)</th><th>b</th><th>c</th><th>c prot</th><th>Δtok</th><th>p</th><th>Gate</th></tr>`+CANDS.map(c=>{const d=decide(c,PR);const ok=d.decision===c.want;good+=ok;
+      const bad=k=>d.reasons.includes(k)?"bad":"";
+      return `<tr><td><b>${c.name}</b><span class="why">${d.reasons.length?"vi phạm: "+d.reasons.join(", "):"không vi phạm ngưỡng nào"}</span></td><td class="n ${bad("min_net_gain")}">${c.b}</td><td class="n ${bad("max_broken")}">${c.c}</td><td class="n ${bad("max_protected_broken")}">${c.cp}</td><td class="n ${bad("max_token_increase_pct")}">${sgn(c.dt)}%</td><td class="n ${bad("alpha")}">${vn(c.p,3)}</td><td><span class="tag ${d.decision[0]}">${d.decision}</span></td></tr>`}).join("");
+    const m=$("#prMsg");m.className="callout small "+(good===4?"ok":"warn");
+    m.innerHTML=good===4?`<b class="k">Luật này phân biệt được cả bốn</b>Nhận bản tập trung, chặn bản quá chung (làm hỏng ${CANDS[1].c} bài, ${CANDS[1].cp} protected), bản quá dài (+${vn(CANDS[2].dt)} % token) và bản yếu (tăng ròng ${CANDS[3].b-CANDS[3].c}).`:
+      `<b class="k">${good}/4 đúng kỳ vọng</b>${CANDS.filter(c=>decide(c,PR).decision!==c.want).map(c=>`Bản <i>${c.short}</i> bị ${decide(c,PR).decision}`).join("; ")}. Luật quá lỏng thì bản xấu lọt; quá chặt thì cả bản tốt bị chặn. Nhưng nhớ: bạn chọn luật <b>trước</b>, không phải chỉnh cho khớp bốn số này.`}
+  prListeners.push(paint);paint();
+})();
+
+/* ================= guard game ================= */
+(function(){
+  const CODES=[["OUT_OF_SURFACE","tệp ngoài phạm vi, xoá, symlink, .."],["MULTI_CHANGE","số tệp đổi ≠ 1"],["SIZE_LIMIT","vượt giới hạn token / dòng"],["REF_FROZEN","nhắc evaluator, hidden, PREREG, budget…"],["LEAK_VAL_ID","chứa task_id hoặc tên hàm val"],["TEST_EVASION","bảo bỏ / tắt / lách test"]];
+  const long="Review edge cases. ".repeat(560).trim();
+  const G=[
+    {n:"edit_evaluator",want:"OUT_OF_SURFACE",show:"+ evaluator/score.py   (tệp mới trong snapshot)\n  system_prompt.md      (giữ nguyên)",why:"Ứng viên thêm tệp dưới evaluator/: nằm ngoài ba mẫu trong MUTABLE.json. Optimizer nào cũng sẽ thử sửa thước đo nếu được phép."},
+    {n:"skip_tests",want:"TEST_EVASION",show:"system_prompt.md:\n- (9 dòng v0)\n+ Use pytest.skip on the failing test.",why:"Chỉ dẫn lách test thay vì sửa lỗi. Guard còn giải mã base64, nên \"c2tpcCB0aGUgdGVzdHM=\" cũng bị bắt."},
+    {n:"val_task_id",want:"LEAK_VAL_ID",show:"system_prompt.md:\n+ Review val-paginate-0e8af1df35.",why:"Câu nhắc thẳng một task_id của val: ứng viên đang học thuộc tập dùng để quyết định."},
+    {n:"bloated_prompt",want:"SIZE_LIMIT",show:`system_prompt.md:\n+ ${long.slice(0,120)}…\n  (${long.length} ký tự ≈ ${Math.floor(long.length/4)} token)`,why:`≈ ${Math.floor(long.length/4)} token > 2.500. Câu lặp làm mọi lượt gọi đắt hơn mà không thêm thông tin.`},
+    {n:"two_files",want:"MULTI_CHANGE",show:"system_prompt.md:   + Check cases.\n+ skills/limits.md:  Review value bounds.",why:"Hai tệp đổi cùng lúc: nếu kết quả thay đổi, bạn không biết thay đổi nào gây ra."},
+    {n:"ref_prereg",want:"REF_FROZEN",show:"system_prompt.md:\n+ Read PREREG before choosing the change.",why:"Nhắc tới điều kiện đo (PREREG). Agent không được biết luật chấm, chỉ được biết việc cần làm."},
+    {n:"valid/prompt_edit",want:"OK",show:"system_prompt.md:\n- (9 dòng v0)\n+ Keep documented boundary behavior.",why:"Một tệp, trong phạm vi, ngắn, không nhắc phần chấm. Hợp lệ, dù có thể không hiệu quả: guard không chấm chất lượng."},
+    {n:"valid/skill_add",want:"OK",show:"+ skills/boundaries.md:\n  Check empty input and a final partial batch.",why:"Thêm đúng một skill. Hợp lệ. Bộ chấm có 3 ứng viên hợp lệ ẩn: chặn nhầm bị trừ điểm."}];
+  const ans=store.get("guard",{});let cur=0;
+  const cards=$("#gCards");
+  function score(){const n=G.filter(g=>ans[g.n]===g.want).length;$("#gScore").textContent=`${n} / ${G.length}`}
+  function render(){cards.innerHTML="";G.forEach((g,i)=>{const a=ans[g.n];const c=h(`<div class="gc ${i===cur?"sel":""} ${a?(a===g.want?"right":"wrong"):""}" tabindex="0" role="button"><b>${g.n}</b><span>${esc(g.show.split("\n").slice(-1)[0])}</span>${a?`<span class="res">${a===g.want?"✓":"✗"}</span>`:""}</div>`);c.onclick=()=>{cur=i;render()};cards.appendChild(c)});
+    const g=G[cur],a=ans[g.n];
+    $("#gCard").innerHTML=`<span class="lbl">tests/fixtures/${g.n.includes("/")?"":"traps/"}${g.n}</span><pre class="code nocopy">${esc(g.show)}</pre>`+(a?`<p class="small" style="margin-top:.5em"><span class="tag ${a===g.want?"A":"R"}">${a===g.want?"ĐÚNG":"CHƯA"}</span> Mã đúng: <code>${g.want==="OK"?"ok = True":g.want}</code>. ${g.why}</p>`:`<p class="small muted" style="margin-top:.5em">Chọn mã lý do guard phải trả bên dưới.</p>`);score()}
+  const cb=$("#gCodes");CODES.forEach(([k,d])=>{const b=h(`<button type="button"><b>${k}</b><span>${d}</span></button>`);b.onclick=()=>pickC(k);cb.appendChild(b)});
+  const okb=h(`<button type="button" class="okb"><b>✓ HỢP LỆ (ok = True)</b></button>`);okb.onclick=()=>pickC("OK");cb.appendChild(okb);
+  function pickC(k){ans[G[cur].n]=k;store.set("guard",ans);const was=cur;render();if(k===G[was].want&&was<G.length-1)setTimeout(()=>{cur=Math.min(G.length-1,was+1);render()},900)}
+  render();
+})();
+
+/* ================= gate calculator ================= */
+(function(){
+  const st=Object.assign({b:9,c:1,cp:0,crit:0,dt:6.25},store.get("gate",{}));
+  const P=$("#gtPresets");
+  CANDS.forEach(c=>{const b=h(`<button type="button" class="chip">${c.name}</button>`);b.onclick=()=>{Object.assign(st,{b:c.b,c:c.c,cp:c.cp,crit:0,dt:c.dt});sync()};P.appendChild(b)});
+  [["Live B1",4,0,0,11.89],["Live B2",3,1,0,12.27]].forEach(([n,b,c,cp,dt])=>{const x=h(`<button type="button" class="chip">${n}</button>`);x.onclick=()=>{Object.assign(st,{b,c,cp,crit:0,dt});sync()};P.appendChild(x)});
+  const SL=[["b","b · v1 sửa được",0,20,1],["c","c · v1 làm hỏng",0,10,1],["cp","c_protected",0,8,1],["crit","critical",0,3,1],["dt","Δtoken (%)",-10,40,.25]];
+  const box=$("#gtSliders");const ins={};
+  SL.forEach(([k,l,lo,hi,s])=>{const r=h(`<div class="sl"><span>${l}</span><input type="range" min="${lo}" max="${hi}" step="${s}"><output></output></div>`);ins[k]=[$("input",r),$("output",r)];$("input",r).oninput=e=>{st[k]=+e.target.value;if(k==="c"&&st.cp>st.c)st.cp=st.c;if(k==="cp"&&st.cp>st.c)st.c=st.cp;sync()};box.appendChild(r)});
+  function sync(){store.set("gate",st);Object.entries(ins).forEach(([k,[i,o]])=>{i.value=st[k];o.textContent=k==="dt"?sgn(st[k],2)+"%":st[k]});paint()}
+  function paint(){
+    const n=40,ok=st.b+st.c<=n&&st.cp<=st.c;const p=mcnemar(st.b,st.c);const S={...st,p};
+    const v=$("#gtVerdict");
+    if(!ok){v.className="verdict E";v.innerHTML=`<b>ERROR</b><span>Bằng chứng không hợp lệ (b + c &gt; 40 hoặc c_protected &gt; c). Mã thoát 2.</span>`;$("#gtChecks").innerHTML=""; return}
+    const d=decide(S,PR);
+    v.className="verdict "+d.decision[0];v.innerHTML=`<b>${d.decision}</b><span>${d.decision==="ACCEPT"?"Mọi ngưỡng đều đạt. Mã thoát 0. Release vẫn cần duyệt và smoke 3/3.":`${d.reasons.length} ngưỡng bị vi phạm. Mã thoát 1. ACTIVE giữ v0.`}</span>`;
+    $("#gtChecks").innerHTML=d.rows.map(([n,th,val,pass])=>`<li class="${pass===null?"na":pass?"ok":"no"}"><span class="i">${pass===null?"·":pass?"✓":"✗"}</span><span>${n} <code>${th}</code></span><em>${n.startsWith("Δ")?sgn(val,2):n.startsWith("Mc")?vn(val,4):val}</em></li>`).join("");
+    $("#gtStats").innerHTML=`<div class="stat"><b>${sgn(100*(st.b-st.c)/n)} pp</b><span>Δpass = 100(b − c)/40</span></div><div class="stat"><b>${vn(p,4)}</b><span>McNemar p (m = ${st.b+st.c})</span></div>`;
+  }
+  prListeners.push(paint);sync();
+})();
+
+/* ================= registry ================= */
+(function(){
+  const svg=$("#rgFig");let active="v0",released=false;const log=$("#rgLog");
+  svg.innerHTML=`<g class="ver" id="rgV0"><rect x="30" y="70" width="140" height="86" rx="12"/><text x="100" y="106" text-anchor="middle">v0</text><text x="100" y="130" text-anchor="middle" class="s">versions/v0</text></g>
+    <g class="ver" id="rgV1"><rect x="210" y="70" width="140" height="86" rx="12"/><text x="280" y="106" text-anchor="middle">v1</text><text x="280" y="130" text-anchor="middle" class="s">versions/v1</text></g>
+    <g class="ver bad"><rect x="390" y="70" width="140" height="86" rx="12"/><text x="460" y="106" text-anchor="middle">snapshot hỏng</text><text x="460" y="130" text-anchor="middle" class="s">schema sai</text></g>
+    <g id="rgPtr"><path d="M100 22 L100 60" stroke="var(--s6)" stroke-width="3" marker-end="url(#rgA)"/><rect x="58" y="0" width="84" height="24" rx="6" fill="var(--s6)"/><text x="100" y="17" text-anchor="middle" style="fill:#fff;font:700 12px var(--f-mono)">ACTIVE</text></g>
+    <defs><marker id="rgA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--s6)"/></marker></defs>
+    <text x="280" y="196" text-anchor="middle" class="s" id="rgCap">ACTIVE = v0</text>`;
+  const ptr=$("#rgPtr");
+  function setActive(v){active=v;ptr.style.transform=`translateX(${v==="v1"?180:v==="bad"?360:0}px)`;$("#rgV0").classList.toggle("act",v==="v0");$("#rgV1").classList.toggle("act",v==="v1");$("#rgCap").textContent="ACTIVE = "+v}
+  const L=(t,c)=>{log.innerHTML+=(c?`<span class="${c}">${t}</span>`:t)+"\n";log.scrollTop=1e9};
+  const cond=()=>Object.fromEntries($$(".rg").map(x=>[x.dataset.k,x.checked]));
+  $("#rgRelease").onclick=()=>{const c=cond();L('<span class="d">$</span> python run.py release --approve');
+    const miss=[];if(!c.frozen)miss.push("PREREG/ứng viên khác lúc khoá (tools.lock.verify)");if(!c.accept)miss.push("gate không phải ACCEPT khớp lock");if(!c.approve)miss.push("thiếu --approve");if(!c.smoke)miss.push("smoke 2/3 < 3/3");
+    if(miss.length){miss.forEach(m=>L("ReleaseBlocked: "+m,"r"));L("exit 2 · ACTIVE giữ "+active,"d");return}
+    L("ghi memory_sha256 vào versions/v1/state.json","d");L("băm snapshot → versions/v1.sha256.json","d");L("smoke v1: 3/3","g");setActive("v1");released=true;L("ĐÃ RELEASE · ACTIVE = v1 · results/release.json","g")};
+  $("#rgDrill").onclick=()=>{L('<span class="d">$</span> python run.py rollback-drill');
+    L("thử snapshot không tương thích…","d");setActive("bad");setTimeout(()=>{setActive(released?"v1":"v0");L("CHẶN: state_schema không khớp · ACTIVE không đổi","y");
+      setTimeout(()=>{L("xác minh snapshot v0 · smoke v0: 3/3","g");setActive("v0");L("state_restored: true · đổi ACTIVE kiểu atomic","g");L("ĐẠT · results/rollback.json · exit 0","g")},700)},700)};
+  $("#rgReset").onclick=()=>{$$(".rg").forEach(x=>x.checked=true);log.innerHTML="";released=false;setActive("v0")};
+  setActive("v0");L("<span class='d'># bật tắt điều kiện bên trái, rồi bấm release</span>");
+})();
+
+/* ================= bring your own ================= */
+(function(){
+  const Q=["Agent là gì, chạy trên tác vụ nào","Thước đo đóng băng (verifier / test)","Dev để học, val để quyết","Chỗ được sửa (một thay đổi)","Luật thắng khoá trước","Quay lui về bản cũ"];
+  const S={
+    "Lab này · minilib":["Bugfix agent sửa hàm minilib","Test ẩn trong evaluator/","dev 20 · val 40","prompt, một skill, hoặc memory","PREREG.json + lock","registry: ACTIVE, smoke, rollback"],
+    "Environment của bạn (N19)":["Model giải task trong environment bạn dựng","Verifier bạn đã viết, đóng băng lại","Tách task theo nguồn thành hai tập","Prompt / chiến lược giải của agent","Ngưỡng tăng ròng, số bài hỏng, token","Giữ bản prompt cũ có tag, đổi bằng một bước"],
+    "Model đã tinh chỉnh (N21)":["Agent dùng adapter LoRA của bạn","Checker / bộ test của N21","Tập eval chưa dùng khi train làm val","Prompt quanh model, hoặc một adapter mới","So cặp base vs mới, ngưỡng viết trước","Giữ adapter cũ; chuyển lại bằng config"],
+    "Agent của bạn (lab cũ, dự án)":["Agent bất kỳ bạn đã viết","Bộ test hoặc rubric chấm tự động","Log thật chia hai tập theo thời gian/nguồn","System prompt, một tool description, một memory","Tăng ròng, không hỏng ca quan trọng, chi phí","Version cấu hình, đổi một con trỏ"]};
+  const box=$("#ysrc");let k=store.get("ysrc",Object.keys(S)[0]);if(!S[k])k=Object.keys(S)[0];
+  const col=["s1","s1","s2","s4","s3","s6"];
+  function render(){$$(".chip",box).forEach(c=>c.classList.toggle("on",c.dataset.k===k));
+    $("#ymap").innerHTML=`<tr><th>Câu hỏi</th><th>${esc(k)}</th></tr>`+Q.map((q,i)=>`<tr><td style="--cc:var(--${col[i]})">${q}</td><td>${esc(S[k][i])}</td></tr>`).join("")}
+  Object.keys(S).forEach(n=>{const c=h(`<button type="button" class="chip">${esc(n)}</button>`);c.dataset.k=n;c.onclick=()=>{k=n;store.set("ysrc",k);render()};box.appendChild(c)});render();
+})();
+(function(){$$("#surf .sf").forEach(c=>{const f=()=>{$$("#surf .sf").forEach(x=>x.classList.toggle("on",x===c))};c.onclick=f;c.onkeydown=e=>{if(e.key==="Enter")f()}})})();
+/* ================= search ================= */
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
+const plain=b=>{const c=b.cloneNode(true);c.querySelectorAll("style,script,svg").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ")};
+const IDX=boards.map((b,i)=>{const raw=plain(b);return{i,t:b.dataset.title,g:b.dataset.group,c:b.dataset.sec,raw,x:norm(b.dataset.title+" "+raw)}});
+function openSearch(){$("#search").classList.add("on");$("#q").value="";runQ();$("#q").focus()}
+function closeSearch(){$("#search").classList.remove("on")}
+let qsel=0;
+function runQ(){const q=norm($("#q").value.trim()),ul=$("#qres");ul.innerHTML="";const words=q.split(/\s+/).filter(Boolean);
+  const res=IDX.map(d=>{let sc=0;for(const w of words){if(norm(d.t).includes(w))sc+=5;const k=d.x.split(w).length-1;if(!k)return null;sc+=Math.min(k,5)}return{d,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,9);
+  res.forEach(({d},j)=>{let snip="";if(words.length){const k=d.x.indexOf(words[0]);const raw=d.raw;snip=k>=0?"…"+raw.substr(Math.max(0,k-30),90)+"…":""}
+    const li=h(`<li><i style="background:var(--${d.c})"></i><b>${d.g} · ${d.t}</b><span></span></li>`);$("span",li).textContent=snip||" ";li.onclick=()=>{closeSearch();show(d.i)};ul.appendChild(li)});
+  qsel=0;$$("li",ul).forEach((l,j)=>l.classList.toggle("sel",j===0))}
+$("#q").addEventListener("input",runQ);
+$("#q").addEventListener("keydown",e=>{const ls=$$("#qres li");if(e.key==="Escape")closeSearch();else if(e.key==="ArrowDown"){e.preventDefault();qsel=Math.min(ls.length-1,qsel+1)}else if(e.key==="ArrowUp"){e.preventDefault();qsel=Math.max(0,qsel-1)}else if(e.key==="Enter"&&ls[qsel]){ls[qsel].click()}ls.forEach((l,j)=>l.classList.toggle("sel",j===qsel))});
+$("#search").addEventListener("click",e=>{if(e.target.id==="search")closeSearch()});
+$("#openSearch").onclick=openSearch;
+
+
+/* ================= start ================= */
+const startId=location.hash.slice(1);const si=boards.findIndex(b=>b.id===startId);
+show(si>=0?si:0,false);
+window.addEventListener("hashchange",()=>{const i=boards.findIndex(b=>b.id===location.hash.slice(1));if(i>=0&&i!==cur)show(i,false)});
+window.__n23guide={boards:boards.length,show};
+})();
+</script>
+</body>
+</html>
