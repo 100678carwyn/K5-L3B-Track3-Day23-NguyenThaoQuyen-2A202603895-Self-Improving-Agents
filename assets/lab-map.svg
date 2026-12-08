@@ -1,59 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 460" role="img" aria-labelledby="title description">
-  <title id="title">Vòng cải thiện của bugfix agent</title>
-  <desc id="description">Bảy bước T0 đến T6 đi qua ba tầng thực thi, tối ưu và phát hành. Trace dev dẫn đến một ứng viên. Bằng chứng val quyết định release, rollback và báo cáo.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 700" role="img" aria-labelledby="title description">
+  <title id="title">Một vòng tự cải tiến của bugfix agent</title>
+  <desc id="description">Agent v0 làm bài dev, từ lỗi lặp đề xuất đúng một thay đổi thành v1. v1 bị kiểm phạm vi, khóa, rồi thi với v0 trên tập val. Gate chọn ACCEPT hoặc REJECT. Vòng sau bắt đầu từ bản đang ACTIVE.</desc>
   <defs>
-    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 9 4.5 0 9z" fill="#405366"/>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10z" fill="#405366"/>
     </marker>
     <style>
       text { font-family: system-ui, sans-serif; fill: #132a3c }
-      .lane { font-size: 19px; font-weight: 700 }
+      .head { font-size: 22px; font-weight: 700 }
+      .sub { font-size: 15px; fill: #3b5162 }
+      .lane { font-size: 14px; font-weight: 700; fill: #3b5162 }
+      .tag { font-size: 12px; font-weight: 700; fill: #5a7385 }
+      .name { font-size: 16px; font-weight: 700 }
+      .detail { font-size: 13.5px; fill: #3b5162 }
       .node { fill: #fff; stroke: #7793a6; stroke-width: 1.5 }
-      .stage { font-size: 16px; font-weight: 700 }
-      .detail { font-size: 15px; fill: #3b5162 }
       .flow { fill: none; stroke: #405366; stroke-width: 2; marker-end: url(#arrow) }
+      .join { fill: none; stroke: #405366; stroke-width: 2 }
     </style>
   </defs>
-  <rect x="0" y="0" width="1260" height="460" rx="16" fill="#f8fafc"/>
-  <rect x="20" y="20" width="1220" height="128" rx="12" fill="#e4f3f6"/>
-  <rect x="20" y="165" width="1220" height="128" rx="12" fill="#edf2fa"/>
-  <rect x="20" y="310" width="1220" height="128" rx="12" fill="#eaf4eb"/>
-  <text x="43" y="49" class="lane">Tầng thực thi</text>
-  <text x="43" y="194" class="lane">Tầng tối ưu</text>
-  <text x="43" y="339" class="lane">Tầng phát hành</text>
-
-  <path class="flow" d="M170 97h58v111"/>
-  <path class="flow" d="M350 242h18v145h20"/>
-  <path class="flow" d="M564 387h8V242h10"/>
-  <path class="flow" d="M732 242h18v145h20"/>
-  <path class="flow" d="M918 387h18"/>
-  <path class="flow" d="M1071 387h19"/>
-
-  <rect class="node" x="42" y="64" width="128" height="66" rx="8"/>
-  <text class="stage" x="55" y="92">T0 · Cài đặt</text>
-  <text class="detail" x="55" y="113">Trace v0 dev</text>
-
-  <rect class="node" x="200" y="209" width="150" height="66" rx="8"/>
-  <text class="stage" x="215" y="237">T1 · Gom lỗi</text>
-  <text class="detail" x="215" y="258">Cụm trace dev</text>
-
-  <rect class="node" x="388" y="354" width="176" height="66" rx="8"/>
-  <text class="stage" x="400" y="382">T2 · Chốt ngưỡng</text>
-  <text class="detail" x="400" y="403">PREREG và guard</text>
-
-  <rect class="node" x="582" y="209" width="150" height="66" rx="8"/>
-  <text class="stage" x="597" y="237">T3 · Đề xuất v1</text>
-  <text class="detail" x="597" y="258">Diff và dự đoán</text>
-
-  <rect class="node" x="771" y="354" width="147" height="66" rx="8"/>
-  <text class="stage" x="785" y="382">T4 · Chấm cặp</text>
-  <text class="detail" x="785" y="403">Lock, val và gate</text>
-
-  <rect class="node" x="937" y="354" width="134" height="66" rx="8"/>
-  <text class="stage" x="949" y="382">T5 · Phục hồi</text>
-  <text class="detail" x="949" y="403">State và smoke</text>
-
-  <rect class="node" x="1091" y="354" width="132" height="66" rx="8"/>
-  <text class="stage" x="1104" y="382">T6 · Báo cáo</text>
-  <text class="detail" x="1104" y="403">Bằng chứng</text>
+  <rect width="880" height="700" rx="16" fill="#f8fafc"/>
+  <text x="32" y="38" class="head">Một vòng tự cải tiến</text>
+  <text x="32" y="62" class="sub">Model giữ nguyên. Thứ được cải tiến là cấu hình agent: system prompt, skill, memory.</text>
+  <rect x="32" y="80" width="828" height="164" rx="12" fill="#e4f3f6"/>
+  <rect x="32" y="262" width="828" height="164" rx="12" fill="#edf2fa"/>
+  <rect x="32" y="444" width="828" height="190" rx="12" fill="#eaf4eb"/>
+  <text x="44" y="104" class="lane">A · HỌC TỪ LỖI (chỉ dùng tập dev)</text>
+  <text x="44" y="286" class="lane">B · KIỂM CHỨNG (tập val, bước đề xuất không được thấy)</text>
+  <text x="590" y="468" class="lane">C · PHÁT HÀNH HOẶC GIỮ NGUYÊN</text>
+  <rect class="node" x="44" y="118" width="228" height="112" rx="10"/>
+  <text class="tag" x="58" y="140">BƯỚC 1 · CP0</text>
+  <text class="name" x="58" y="164">Agent v0 làm bài</text>
+  <text class="detail" x="58" y="188">Sửa lỗi cho tác vụ dev</text>
+  <text class="detail" x="58" y="208">Mỗi bài để lại một trace</text>
+  <rect class="node" x="332" y="118" width="228" height="112" rx="10"/>
+  <text class="tag" x="346" y="140">BƯỚC 2 · CP1</text>
+  <text class="name" x="346" y="164">Tìm lỗi lặp lại</text>
+  <text class="detail" x="346" y="188">Gom trace trượt thành cụm</text>
+  <text class="detail" x="346" y="208">Nêu giả thuyết nguyên nhân</text>
+  <rect class="node" x="620" y="118" width="228" height="112" rx="10"/>
+  <text class="tag" x="634" y="140">BƯỚC 3 · CP3</text>
+  <text class="name" x="634" y="164">Đề xuất một thay đổi</text>
+  <text class="detail" x="634" y="188">Ra bản v1, đổi đúng 1 tệp</text>
+  <text class="detail" x="634" y="208">Ghi trước dự đoán tác động</text>
+  <rect class="node" x="620" y="300" width="228" height="112" rx="10"/>
+  <text class="tag" x="634" y="322">BƯỚC 4 · CP3</text>
+  <text class="name" x="634" y="346">Kiểm phạm vi, khóa</text>
+  <text class="detail" x="634" y="370">Guard chặn sửa ngoài quyền</text>
+  <text class="detail" x="634" y="390">Khóa v1 trước khi đo</text>
+  <rect class="node" x="332" y="300" width="228" height="112" rx="10"/>
+  <text class="tag" x="346" y="322">BƯỚC 5 · CP4</text>
+  <text class="name" x="346" y="346">Cho v0 và v1 cùng thi</text>
+  <text class="detail" x="346" y="370">Cùng 40 tác vụ val</text>
+  <text class="detail" x="346" y="390">So kết quả theo từng cặp</text>
+  <rect class="node" x="44" y="300" width="228" height="112" rx="10"/>
+  <text class="tag" x="58" y="322">BƯỚC 6 · CP4</text>
+  <text class="name" x="58" y="346">Gate quyết định</text>
+  <text class="detail" x="58" y="370">Theo ngưỡng chốt ở CP2</text>
+  <text class="detail" x="58" y="390">Bằng chứng hỏng: đo lại</text>
+  <rect class="node" x="44" y="482" width="228" height="112" rx="10" style="fill:#f1faf2;stroke:#3f8f55"/>
+  <text class="tag" x="58" y="504">ACCEPT · CP5</text>
+  <text class="name" x="58" y="528">v1 thành bản ACTIVE</text>
+  <text class="detail" x="58" y="552">Cần người duyệt</text>
+  <text class="detail" x="58" y="572">và qua smoke test</text>
+  <rect class="node" x="332" y="482" width="228" height="112" rx="10" style="fill:#fdf3f2;stroke:#b5564a"/>
+  <text class="tag" x="346" y="504">REJECT · CP5</text>
+  <text class="name" x="346" y="528">Giữ nguyên v0</text>
+  <text class="detail" x="346" y="552">Không đủ bằng chứng</text>
+  <text class="detail" x="346" y="572">thì không đổi gì</text>
+  <rect class="node" x="620" y="482" width="228" height="112" rx="10"/>
+  <text class="tag" x="634" y="504">CẢ HAI NHÁNH · CP5–CP6</text>
+  <text class="name" x="634" y="528">Diễn tập và báo cáo</text>
+  <text class="detail" x="634" y="552">Rollback, freeze,</text>
+  <text class="detail" x="634" y="572">so dự đoán với số đo</text>
+  <path class="flow" d="M272 174H332"/>
+  <path class="flow" d="M560 174H620"/>
+  <path class="flow" d="M734 230V300"/>
+  <path class="flow" d="M620 356H560"/>
+  <path class="flow" d="M332 356H272"/>
+  <path class="flow" d="M120 412V482"/>
+  <path class="flow" d="M196 412V436H446V482"/>
+  <path class="join" d="M446 594V614H18"/>
+  <path class="join" d="M158 594V614"/>
+  <path class="flow" d="M18 614V174H44"/>
+  <text x="32" y="664" class="name">Vòng sau bắt đầu lại từ bước 1, với bản đang ACTIVE.</text>
+  <text x="32" y="686" class="sub">Trong lab, bạn chạy trọn một vòng.</text>
 </svg>

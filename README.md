@@ -6,13 +6,15 @@
 
 Một công ty phân phối thiết bị văn phòng có thư viện Python nội bộ `minilib`. Bugfix agent của họ thường sửa được lỗi được báo, nhưng bỏ sót trường hợp biên.
 
-Bạn xây một "cổng" để cải thiện agent này một cách an toàn:
+Bạn xây vòng để agent này **tự cải tiến một cách an toàn**: nó học từ lỗi của chính mình, nhưng bản mới chỉ được dùng khi chứng minh được là tốt hơn.
 
-1. Đọc trace trên tập `dev`, đề xuất **đúng một** thay đổi.
-2. Kiểm tra thay đổi đó trên tập `val` riêng, theo ngưỡng đã chốt trước.
-3. Diễn tập khôi phục cả cấu hình lẫn trạng thái.
+## Agent tự cải tiến thế nào
 
-![Bảy bước T0–T6 qua ba tầng: thực thi, tối ưu, phát hành](assets/lab-map.svg)
+![Một vòng tự cải tiến: agent v0 làm bài dev, tìm lỗi lặp, đề xuất một thay đổi thành v1; v1 được kiểm phạm vi và thi với v0 trên tập val; gate chọn phát hành v1 hoặc giữ v0; vòng sau bắt đầu từ bản đang ACTIVE](assets/lab-map.svg)
+
+- **Tự cải tiến ở đâu:** không huấn luyện lại model. Agent chỉ đổi phần chỉ dẫn mà nó đọc trước khi làm bài.
+- **Vì sao cần bước B:** một thay đổi giúp được bài `dev` có thể làm hỏng bài khác.
+- **Vì sao chốt ngưỡng trước:** để không nới tiêu chuẩn sau khi đã thấy kết quả.
 
 ## Thời lượng và điểm
 
