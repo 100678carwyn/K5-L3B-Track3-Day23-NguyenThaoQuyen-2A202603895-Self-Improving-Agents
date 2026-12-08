@@ -1,4 +1,4 @@
-# Lab 23 · Cổng cải thiện cho bugfix agent
+# Self-Improving Agent Lab
 
 **Mã lab** `t3d23` · **Hình thức** Cá nhân
 
