@@ -2,6 +2,8 @@
 
 **Mã lab** `t3d23` · **Hình thức** Cá nhân
 
+> **Hướng dẫn tương tác:** mở [`guide/index.html`](guide/index.html) trong trình duyệt (offline): bản đồ ý tưởng của từng mốc, và cách áp vòng này vào agent, environment hay model của bạn.
+
 ## Bạn sẽ làm gì
 
 Một công ty phân phối thiết bị văn phòng có thư viện Python nội bộ `minilib`. Bugfix agent của họ thường sửa được lỗi được báo, nhưng bỏ sót trường hợp biên.
@@ -75,7 +77,15 @@ python run.py check CP0
 | CP5 · T5 | 25 | Thử release và rollback để chứng minh khôi phục được state |
 | CP6 · T6 | 25 | Sinh bảng từ JSON, viết lập luận để người chấm kiểm lại |
 
+![Bảy mốc CP0 đến CP6 theo số phút; PREREG phải commit ở CP2 trước ứng viên, ứng viên phải khoá ở CP3 trước khi chạy val ở CP4](assets/checkpoints.svg)
+
 **Bị chậm?** Dùng ứng viên mẫu ở CP3 (mất 7 điểm R2) rồi làm tiếp CP4–CP6 theo [GUIDE](docs/GUIDE.md).
+
+## Gate quyết định thế nào
+
+![Bảng ghép cặp của ứng viên mẫu (19 cùng đạt, b = 9, c = 1, 11 cùng trượt) đi qua các ngưỡng đã khoá; kết quả ACCEPT mã 0, REJECT mã 1, hoặc ERROR mã 2 khi bằng chứng hỏng](assets/gate.svg)
+
+Công thức: [STATS](docs/STATS.md).
 
 ## Quy định và nộp bài
 

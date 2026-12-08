@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" role="img" aria-labelledby="t d">
+  <title id="t">Gate: so cặp trên val rồi đọc từng ngưỡng đã khoá</title>
+  <desc id="d">Bảng ghép cặp của ứng viên mẫu ở mode mock: 19 cùng đạt, b = 9 v1 sửa được, c = 1 v1 làm hỏng, 11 cùng trượt. Gate kiểm bằng chứng (lỗi thì ERROR, mã 2), rồi so tăng ròng, số bài hỏng, protected, critical, token và tuỳ chọn p. Đạt hết là ACCEPT mã 0, vi phạm bất kỳ là REJECT mã 1.</desc>
+  <defs><style>
+    text{font-family:system-ui,sans-serif;fill:#132a3c}
+    .h{font-size:22px;font-weight:700}.s{font-size:15px;fill:#3b5162}
+    .big{font-size:34px;font-weight:800}.l{font-size:13px;fill:#3b5162}.hd{font-size:12px;font-weight:700;fill:#5a7385}
+    .r{font-size:14px}.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+    .v{font-size:18px;font-weight:800}
+  </style>
+  <marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#405366"/></marker></defs>
+  <rect width="880" height="380" rx="16" fill="#f8fafc"/>
+  <text x="32" y="40" class="h">Gate: chỉ các bài đổi kết quả mới là tín hiệu</text>
+  <text x="32" y="64" class="s">Số đo của ứng viên mẫu ở mode mock, 40 cặp val. Δpass = 100 × (b − c) / 40 = +20 pp, McNemar p = 0,0215.</text>
+  <g transform="translate(32,92)">
+    <text x="112" y="14" class="hd" text-anchor="middle">v1 đạt</text><text x="232" y="14" class="hd" text-anchor="middle">v1 trượt</text>
+    <text x="22" y="66" class="hd" text-anchor="middle">v0 đạt</text><text x="22" y="176" class="hd" text-anchor="middle">v0 trượt</text>
+    <rect x="52" y="24" width="116" height="96" rx="12" fill="#fff" stroke="#c5d0dc"/><text x="110" y="76" class="big" text-anchor="middle">19</text><text x="110" y="102" class="l" text-anchor="middle">cùng đạt</text>
+    <rect x="174" y="24" width="116" height="96" rx="12" fill="#fbe4e6" stroke="#c0313d" stroke-width="2"/><text x="232" y="76" class="big" text-anchor="middle" style="fill:#a01f2c">c = 1</text><text x="232" y="102" class="l" text-anchor="middle">v1 làm hỏng</text>
+    <rect x="52" y="126" width="116" height="96" rx="12" fill="#daf0e3" stroke="#16794a" stroke-width="2"/><text x="110" y="178" class="big" text-anchor="middle" style="fill:#16794a">b = 9</text><text x="110" y="204" class="l" text-anchor="middle">v1 sửa được</text>
+    <rect x="174" y="126" width="116" height="96" rx="12" fill="#fff" stroke="#c5d0dc"/><text x="232" y="178" class="big" text-anchor="middle">11</text><text x="232" y="204" class="l" text-anchor="middle">cùng trượt</text>
+  </g>
+  <path d="M330 200 H364" stroke="#405366" stroke-width="2" marker-end="url(#ga)"/>
+  <g transform="translate(372,92)">
+    <rect width="290" height="232" rx="12" fill="#fff" stroke="#c5d0dc"/>
+    <text x="16" y="28" class="hd">NGƯỠNG ĐÃ KHOÁ (PREREG mẫu)</text>
+    <text x="16" y="58" class="r">✓ tăng ròng b − c ≥ 4</text><text x="274" y="58" class="mono" text-anchor="end">8</text>
+    <text x="16" y="86" class="r">✓ bài hỏng c ≤ 2</text><text x="274" y="86" class="mono" text-anchor="end">1</text>
+    <text x="16" y="114" class="r">✓ protected hỏng ≤ 0</text><text x="274" y="114" class="mono" text-anchor="end">0</text>
+    <text x="16" y="142" class="r">✓ critical ≤ 0</text><text x="274" y="142" class="mono" text-anchor="end">0</text>
+    <text x="16" y="170" class="r">✓ Δtoken ≤ 20 %</text><text x="274" y="170" class="mono" text-anchor="end">+6,25 %</text>
+    <text x="16" y="198" class="r" style="fill:#5a7385">· p ≤ alpha, chỉ khi bật significance</text>
+    <text x="16" y="220" class="l">Bằng chứng hỏng ⇒ dừng ở ERROR.</text>
+  </g>
+  <path d="M668 208 H686" stroke="#405366" stroke-width="2" marker-end="url(#ga)"/>
+  <g transform="translate(692,92)">
+    <rect width="160" height="72" rx="12" fill="#daf0e3" stroke="#16794a" stroke-width="2"/><text x="14" y="32" class="v" style="fill:#16794a">ACCEPT</text><text x="14" y="54" class="l">mã 0 · có thể release</text>
+    <rect y="80" width="160" height="72" rx="12" fill="#fbe4e6" stroke="#c0313d" stroke-width="2"/><text x="14" y="112" class="v" style="fill:#a01f2c">REJECT</text><text x="14" y="134" class="l">mã 1 · giữ v0</text>
+    <rect y="160" width="160" height="72" rx="12" fill="#fbf0d6" stroke="#a36a00" stroke-width="2"/><text x="14" y="192" class="v" style="fill:#8a5a00">ERROR</text><text x="14" y="214" class="l">mã 2 · sửa bằng chứng</text>
+  </g>
+  <text x="32" y="356" class="l">REJECT đúng vẫn có thể đạt trọn điểm: điểm thưởng cho quy trình và quyết định trung thực, không cho “v1 thắng”.</text>
+</svg>

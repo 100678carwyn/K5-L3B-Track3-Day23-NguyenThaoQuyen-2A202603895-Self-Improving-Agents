@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" role="img" aria-labelledby="t d">
+  <title id="t">Bảy mốc CP0 đến CP6, mỗi mốc một commit</title>
+  <desc id="d">CP0 15 phút trước buổi; CP1 30, CP2 40, CP3 35, CP4 40 phút; CP5 25 và CP6 25 phút. PREREG phải được commit ở CP2 trước ứng viên; ứng viên phải được khoá ở CP3 trước khi chạy val ở CP4.</desc>
+  <defs><style>
+    text{font-family:system-ui,sans-serif;fill:#132a3c}
+    .h{font-size:22px;font-weight:700}.s{font-size:15px;fill:#3b5162}
+    .c{font-size:17px;font-weight:800}.m{font-size:13px;fill:#3b5162}.f{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;fill:#3b5162}
+    .w{font-size:13px;font-weight:700;fill:#a01f2c}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a01f2c"/></marker></defs>
+  <rect width="880" height="330" rx="16" fill="#f8fafc"/>
+  <text x="32" y="40" class="h">Bảy mốc, mỗi mốc một commit</text>
+  <text x="32" y="64" class="s">Độ rộng mỗi ô tỷ lệ với số phút dự kiến (tổng 210′). Thứ tự commit được chấm (R5).</text>
+  <!-- 816px / 210 min = 3.886 px/min -->
+  <g transform="translate(32,96)">
+    <rect x="0" width="56" height="86" rx="10" fill="#e3e8ee"/><rect x="0" y="80" width="56" height="6" rx="3" fill="#4a5a6c"/>
+    <text x="10" y="26" class="c">CP0</text><text x="10" y="46" class="m">15′</text><text x="10" y="66" class="f">setup</text>
+    <rect x="60" width="113" height="86" rx="10" fill="#e1e5fa"/><rect x="60" y="80" width="113" height="6" rx="3" fill="#3346b8"/>
+    <text x="72" y="26" class="c">CP1</text><text x="72" y="46" class="m">30′ · cụm lỗi</text><text x="72" y="66" class="f">analyze.py</text>
+    <rect x="177" width="152" height="86" rx="10" fill="#f9ead3"/><rect x="177" y="80" width="152" height="6" rx="3" fill="#a35a00"/>
+    <text x="189" y="26" class="c">CP2</text><text x="189" y="46" class="m">40′ · ngưỡng + guard</text><text x="189" y="66" class="f">PREREG, guard.py</text>
+    <rect x="333" width="132" height="86" rx="10" fill="#ece3fa"/><rect x="333" y="80" width="132" height="6" rx="3" fill="#7a3fc9"/>
+    <text x="345" y="26" class="c">CP3</text><text x="345" y="46" class="m">35′ · một thay đổi</text><text x="345" y="66" class="f">propose.py, lock</text>
+    <rect x="469" width="152" height="86" rx="10" fill="#daf0e3"/><rect x="469" y="80" width="152" height="6" rx="3" fill="#16794a"/>
+    <text x="481" y="26" class="c">CP4</text><text x="481" y="46" class="m">40′ · so cặp, gate</text><text x="481" y="66" class="f">val v1, gate.py</text>
+    <rect x="625" width="93" height="86" rx="10" fill="#f9e0ec"/><rect x="625" y="80" width="93" height="6" rx="3" fill="#b8236d"/>
+    <text x="637" y="26" class="c">CP5</text><text x="637" y="46" class="m">25′</text><text x="637" y="66" class="f">registry.py</text>
+    <rect x="722" width="94" height="86" rx="10" fill="#f5ebcf"/><rect x="722" y="80" width="94" height="6" rx="3" fill="#8a6400"/>
+    <text x="734" y="26" class="c">CP6</text><text x="734" y="46" class="m">25′</text><text x="734" y="66" class="f">REPORT.md</text>
+  </g>
+  <g transform="translate(32,196)">
+    <path d="M253 4 V22 H399 V4" fill="none" stroke="#a01f2c" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="245" y="42" class="w" text-anchor="end">PREREG commit trước ứng viên</text>
+    <path d="M399 4 V56 H545 V4" fill="none" stroke="#a01f2c" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="556" y="62" class="w">ứng viên khoá trước khi chạy val</text>
+    <text x="0" y="112" class="m">15′ chuẩn bị trước buổi · 120′ trên lớp · khoảng 75′ sau buổi. Bị chậm ở CP3: dùng ứng viên mẫu (mất 7 điểm R2).</text>
+  </g>
+</svg>

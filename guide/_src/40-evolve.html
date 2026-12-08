@@ -1,0 +1,61 @@
+
+<section class="board" id="change" data-sec="s4" data-group="CP3 · Một thay đổi" data-title="Thiết kế một thay đổi" style="--c:var(--s4);--ct:var(--s4t)">
+  <div class="head"><div class="grow">
+    <div class="kick"><b>CP3</b> Một thay đổi</div>
+    <h2>Chọn chỗ sửa, viết giả thuyết, dự đoán trước con số</h2>
+    <p class="lede">Model không đổi. Thứ được cải tiến là phần chỉ dẫn agent đọc trước khi làm bài. Ba chỗ được sửa, mỗi chỗ một tính cách.</p>
+  </div></div>
+  <div class="body c3" id="surf">
+    <div class="card sf" data-k="p" tabindex="0"><span class="lbl">Prompt</span><h3>Sửa luật chung</h3><p class="small">Mọi tác vụ đều đọc. Tác động rộng: dễ thấy cải thiện, cũng dễ làm hỏng chỗ khác.</p><p class="small muted q">Câu của bạn có làm hỏng họ hàm có hợp đồng ngược lại không?</p></div>
+    <div class="card sf" data-k="s" tabindex="0"><span class="lbl">Skill</span><h3>Thêm một kỹ năng</h3><p class="small">Một tệp riêng cho một loại việc. Gọn, dễ tháo ra, nhưng agent phải biết khi nào dùng.</p><p class="small muted q">Skill của bạn có được đọc đúng lúc không, hay chỉ tốn token?</p></div>
+    <div class="card sf" data-k="m" tabindex="0"><span class="lbl">Memory</span><h3>Nhớ một bài học</h3><p class="small">Vài dòng kinh nghiệm cụ thể, kiểu Reflexion. Gần dữ liệu, nhưng có thể cũ đi khi dữ liệu đổi.</p><p class="small muted q">Bài học này còn đúng không nếu tập tác vụ thay đổi?</p></div>
+  </div>
+  <div class="c2" style="display:grid;gap:calc(var(--u)*1.8);margin-top:calc(var(--u)*1.4)">
+    <div class="callout"><b class="k">Ý tưởng đến từ đâu, tuỳ bạn</b>Tự viết sau khi đọc cụm lỗi · cho model đọc cụm lỗi rồi đề xuất (reflection) · nhờ một coding agent · chạy DSPy/GEPA (phần mở rộng S3). Ứng viên mẫu có sẵn nếu bị chậm, nhưng mất điểm R2.</div>
+    <div class="callout warn"><b class="k">Viết ra trước khi đo</b>Một câu giả thuyết, và hai con số: bạn nghĩ tỷ lệ đạt tăng bao nhiêu, token tăng bao nhiêu. Báo cáo mạnh là báo cáo giải thích được vì sao dự đoán lệch.</div>
+  </div>
+</section>
+
+<section class="board" id="gate" data-sec="s5" data-group="CP4 · So cặp và gate" data-title="Gate: máy tính quyết định" style="--c:var(--s5);--ct:var(--s5t)">
+  <div class="head"><div class="grow">
+    <div class="kick"><b>CP4</b> So cặp, để gate quyết định</div>
+    <h2>Chỉ những bài đổi kết quả mới là tín hiệu</h2>
+    <p class="lede">Chạy v0 và v1 trên cùng tác vụ val. <b>b</b>: v1 sửa được, <b>c</b>: v1 làm hỏng. Kéo để thấy khi nào một mức tăng là thật, khi nào là may. Ngưỡng lấy từ board PREREG. <code>REJECT</code> trung thực vẫn là kết quả tốt.</p>
+  </div></div>
+  <div class="body c12">
+    <div class="col">
+      <div class="chips" id="gtPresets"></div>
+      <div id="gtSliders"></div>
+      <div class="stats" id="gtStats"></div>
+    </div>
+    <div class="col">
+      <div class="verdict" id="gtVerdict"></div>
+      <ol class="checks" id="gtChecks"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="registry" data-sec="s6" data-group="CP5 · Release và rollback" data-title="Release có duyệt, rollback" style="--c:var(--s6);--ct:var(--s6t)">
+  <div class="head"><div class="grow">
+    <div class="kick"><b>CP5</b> Phát hành và quay lui</div>
+    <h2>Đổi <code>ACTIVE</code> là việc cuối cùng, sau khi mọi điều kiện đã đúng</h2>
+    <p class="lede">Bật tắt từng điều kiện rồi thử release. Sau đó chạy diễn tập rollback: snapshot không tương thích phải bị chặn, <code>ACTIVE</code> phải trở về đúng v0.</p>
+  </div></div>
+  <div class="body c12">
+    <div class="col">
+      <div class="card">
+        <span class="lbl">Điều kiện release</span>
+        <label class="check"><input type="checkbox" class="rg" data-k="accept" checked> <span>Gate <code>ACCEPT</code> khớp lock</span></label>
+        <label class="check"><input type="checkbox" class="rg" data-k="approve" checked> <span>Người duyệt: <code>--approve</code></span></label>
+        <label class="check"><input type="checkbox" class="rg" data-k="smoke" checked> <span>Smoke 3/3</span></label>
+        <label class="check"><input type="checkbox" class="rg" data-k="frozen" checked> <span>PREREG và ứng viên chưa đổi từ lúc khoá</span></label>
+        <div class="ctlrow"><button class="btn" type="button" id="rgRelease">Phát hành v1</button><button class="btn ghost" type="button" id="rgDrill">Diễn tập rollback</button><button class="chip" type="button" id="rgReset">đặt lại</button></div>
+      </div>
+      <div class="callout small"><b class="k">Tự hỏi</b>Nếu bản mới hỏng lúc 2 giờ sáng, ai được phép đổi về bản cũ, mất bao lâu, và làm sao biết đã về đúng trạng thái? Thiết kế registry của bạn trả lời câu đó.</div>
+    </div>
+    <div class="col">
+      <svg viewBox="0 0 560 210" class="fig" id="rgFig" role="img" aria-label="Con trỏ ACTIVE giữa v0 và v1"></svg>
+      <pre class="term nocopy small" id="rgLog"></pre>
+    </div>
+  </div>
+</section>
