@@ -6,11 +6,11 @@
 |---|---|
 | Mode và model thực dùng | _(điền)_ |
 | Lý do chọn ngưỡng trước val | _(điền)_ |
-| Ứng viên mẫu hoặc thay đổi của người thực hiện nếu có | _(điền)_ |
+| Có dùng ứng viên mẫu hoặc sửa tay không | _(điền)_ |
 
 ## Bảng từ bằng chứng
 
-Chạy `python run.py report-tables` để sinh khối sau.
+Chạy `python run.py report-tables` để sinh bảng sau. Không sửa tay.
 
 <!-- tables:auto -->
 | Chỉ số | Kết quả |
@@ -24,10 +24,10 @@ Chạy `python run.py report-tables` để sinh khối sau.
 
 | Mục | Phân tích |
 |---|---|
-| Bằng chứng dev cho từng câu thêm vào (task_id, điều đọc thấy) | _(điền)_ |
-| Quyết định và ngưỡng dùng cho từng lý do | _(điền)_ |
-| Dự đoán so với số đo Δpass và Δtoken | _(điền)_ |
-| Flip theo họ, kèm ít nhất một cặp c nếu quan sát được | _(điền)_ |
-| Giới hạn val, cỡ mẫu và thiên lệch do chọn ứng viên | _(điền)_ |
-| So sánh held-out với val hoặc ghi CHƯA ĐO | _(điền)_ |
-| Sau quyết định, bước kiểm tiếp theo và cách xác minh | _(điền)_ |
+| Mỗi câu thêm vào dựa trên bằng chứng dev nào (task_id, bạn thấy gì) | _(điền)_ |
+| Quyết định là gì, mỗi lý do ứng với ngưỡng nào | _(điền)_ |
+| Δpass và Δtoken: dự đoán so với đo thật | _(điền)_ |
+| Bài nào đổi đạt/trượt, thuộc nhóm lỗi nào. Nêu ít nhất một bài bị làm hỏng (c), nếu không có ghi c = 0 | _(điền)_ |
+| Val còn hạn chế gì (ít mẫu, thiên lệch khi chọn ứng viên) | _(điền)_ |
+| Held-out so với val, chưa có thì ghi CHƯA ĐO | _(điền)_ |
+| Bước tiếp theo và cách kiểm chứng | _(điền)_ |

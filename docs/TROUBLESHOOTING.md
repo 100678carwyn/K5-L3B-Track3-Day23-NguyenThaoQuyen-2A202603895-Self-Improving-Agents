@@ -1,28 +1,58 @@
 # Xử lý sự cố
 
-| Dấu hiệu | Cách xử lý và lý do |
-|---|---|
-| Preflight đỏ ở `python_ok` hoặc `pytest_ok` | Chạy `python --version` và `python -m pip show pytest` trong môi trường đang dùng. Cài lại qua uv lock hoặc pip có hash để chạy đúng phiên bản. |
-| Không có uv hoặc `uv sync --locked` thất bại | Dùng venv Python 3.12 và `python -m pip install --require-hashes -r requirements.lock`. Giữ lockfile để tránh trôi phiên bản. |
-| Windows chặn activate | Gọi trực tiếp `.venv\Scripts\python.exe`. Khi dùng Docker S5, ưu tiên WSL2 và lưu repo trong filesystem Linux. |
-| Thiếu module `resource` trên Windows | Subprocess vẫn áp timeout. Giới hạn CPU và bộ nhớ qua `resource` chỉ dùng ở POSIX khi hệ điều hành hỗ trợ. |
-| Checksum khác sau checkout | Đối chiếu tệp báo lỗi với bản phát hành và kiểm xuống dòng bằng `git ls-files --eol`. `.gitattributes` quy định LF. Dùng lại bản gốc của tệp frozen. Guard coi CRLF và LF tương đương khi xét diff ứng viên. |
-| `submission/idea.json …` | Điền đủ các trường theo GUIDE § CP3. `evidence_task_ids` lấy từ `task_ids` của cụm đã chọn trong `results/failure_clusters.json`. |
-| `Cần một thay đổi mới và thư mục ứng viên chưa tồn tại` | Trước khi khóa, xóa `candidates/v1/`, `candidates/v1.diff`, `results/candidate.json` rồi chạy lại `propose`. |
-| `TODO Tn` | Hạ tầng đã nạp được hàm nhưng checkpoint còn stub. Chạy test của riêng CP để thấy ca lỗi. |
-| TLS hoặc không kết nối được | Kiểm đồng hồ hệ thống, chuỗi CA và proxy HTTPS. Dùng chứng chỉ tổ chức nếu mạng yêu cầu. Giữ xác minh TLS. |
-| HTTP 401 | Kiểm key còn hiệu lực và đúng endpoint. Nếu đặt cả hai biến key, `LLM_API_KEY` được dùng trước. |
-| HTTP 402 | Kiểm hạn mức tài khoản hay credit. Chuyển mock để hoàn thành core với chi phí 0 USD. |
-| HTTP 429 | Chờ rate limit phục hồi. Client đã thử lại có backoff. Nếu lỗi tiếp diễn, hoàn thành bằng mock. |
-| HTTP 404 hoặc 410 | Kiểm model còn khả dụng. Client có model dự phòng. Lượt cặp cần cùng model thực dùng. |
-| Replay thiếu cache | Dùng bản sao workspace, khôi phục `results/llm_cache/` vào `.cache/llm/` rồi chạy lại cùng model, cấu hình và tham số. |
-| `Số cụm dev 0` ở mode live | Model live có thể đạt đủ nhiều tác vụ dev để không họ nào còn 3 lỗi cùng loại. Dòng R1 cần ít nhất một cụm, nên giữ đường core ở mock và thử live trên bản sao riêng. |
-| Smoke chưa đạt 3/3 ở mode live | Smoke chạy model trên ba tác vụ cố định và phụ thuộc câu trả lời của model. Kiểm trace usage, thử lại trong bản sao sạch hoặc hoàn thành CP5 bằng mock. |
-| `propose` báo lỗi JSON ở mode live | Model trả thêm văn bản ngoài đối tượng JSON. Phản hồi đã nằm trong `.cache/llm/`, chạy lại sẽ nhận cùng nội dung. Chỉnh messages trong `build_reflection_prompt` rồi chạy lại. |
-| Gate ERROR | Đọc `results/gate_report.json`. Kiểm lock, đủ cặp, hash và mode. Sau khi khóa hợp lệ, `python run.py val --version v1` sinh lại hai nhánh cùng lượt. |
-| Hết budget hoặc val dừng giữa chừng | Giữ lượt lỗi làm bằng chứng chẩn đoán riêng. Bắt đầu lượt mock trên bản sao sạch từ commit CP3 để có ledger và hai trace val nhất quán. Sinh lại trace dev trong mock để replay được cả pipeline. Giữ nguyên PREREG, ứng viên, metadata đã khóa và ghi mode thực tế. |
+Tìm đúng dấu hiệu bạn đang gặp.
 
-Một lượt `val --version v0` ghi đè v0-val. Khi cần đổi mode hoặc làm phép đo phụ, dùng bản sao để bảo toàn bằng chứng đã chọn nộp. Lỗi API không làm mất điểm do dùng mock. [Cài đặt, slide 93][slide-93] · [Kiểm tra gate, slide 96][slide-96]
+## Cài đặt
+
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| Preflight đỏ ở `python_ok` hoặc `pytest_ok` | Chạy `python --version` và `python -m pip show pytest` trong môi trường đang dùng. Cài lại bằng uv lock hoặc pip có hash. |
+| Không có uv, hoặc `uv sync --locked` lỗi | Dùng venv Python 3.12 rồi `python -m pip install --require-hashes -r requirements.lock`. Không bỏ lockfile. |
+| Windows chặn activate | Gọi thẳng `.venv\Scripts\python.exe`. Làm S5 thì dùng WSL2, để repo trên filesystem Linux. |
+| Thiếu module `resource` trên Windows | Không sao: subprocess vẫn có timeout. Giới hạn CPU và bộ nhớ chỉ có trên POSIX hỗ trợ. |
+| Checksum khác sau checkout | Xem tệp báo lỗi, kiểm xuống dòng bằng `git ls-files --eol` (`.gitattributes` quy định LF). Lấy lại bản gốc của tệp frozen. (Với diff ứng viên, guard coi CRLF và LF như nhau.) |
+
+## Khi làm bài
+
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| Lỗi bắt đầu bằng `submission/idea.json …` | Điền đủ các trường theo [GUIDE](../GUIDE.md) mục CP3. `evidence_task_ids` lấy từ `task_ids` của cụm đã chọn trong `results/failure_clusters.json`. |
+| `Cần một thay đổi mới và thư mục ứng viên chưa tồn tại` | Nếu chưa khóa: xóa `candidates/v1/`, `candidates/v1.diff`, `results/candidate.json`, chạy lại `propose`. |
+| `TODO Tn` | Hàm của mốc đó còn để trống. Chạy test của riêng CP để xem ca lỗi. |
+| Gate `ERROR` | Đọc `results/gate_report.json`. Kiểm lock, đủ cặp, hash, mode. Lock hợp lệ rồi thì chạy `python run.py val --version v1` để sinh lại cả hai nhánh. |
+
+## Replay
+
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| Replay thiếu cache | Trên bản sao workspace, chép `results/llm_cache/` vào `.cache/llm/`, chạy lại với đúng model, cấu hình, tham số. |
+
+## Mode live
+
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| TLS hoặc không kết nối được | Kiểm đồng hồ máy, chứng chỉ CA, proxy HTTPS. Mạng công ty thì dùng chứng chỉ của họ. Không tắt xác minh TLS. |
+| HTTP 401 | Kiểm key còn hạn và đúng endpoint. Nếu đặt cả hai biến key, `LLM_API_KEY` được dùng trước. |
+| HTTP 402 | Hết hạn mức hoặc credit. Chuyển sang mock (0 USD). |
+| HTTP 429 | Bị giới hạn tốc độ. Client đã tự thử lại. Vẫn lỗi thì chuyển mock. |
+| HTTP 404 hoặc 410 | Kiểm tên model, endpoint và model còn dùng được không. Client có model dự phòng, nhưng v0 và v1 phải dùng cùng một model. |
+| `Số cụm dev 0` | Model làm đúng nhiều quá nên không nhóm nào còn đủ 3 lỗi cùng loại. R1 cần ít nhất một cụm: làm core ở mock, thử live ở bản sao. |
+| Smoke chưa đạt 3/3 | Smoke gọi model trên 3 tác vụ cố định. Xem trace usage, thử lại ở bản sao sạch, hoặc làm CP5 bằng mock. |
+| `propose` báo lỗi JSON | Model trả thêm chữ ngoài JSON. Chạy lại vẫn ra như cũ do cache `.cache/llm/`. Sửa messages trong `build_reflection_prompt` rồi chạy lại. |
+
+## Hết budget hoặc val dừng giữa chừng
+
+1. Giữ lượt lỗi ở riêng để tra nguyên nhân.
+2. Tạo bản sao sạch từ commit CP3, chạy ở mock để ledger và hai trace val khớp nhau.
+3. Sinh lại cả trace dev bằng mock, để replay được toàn bộ.
+4. Giữ nguyên PREREG, ứng viên, metadata đã khóa. Ghi mode thực tế vào báo cáo.
+
+## Lưu ý chung
+
+- Chạy `val --version v0` sẽ ghi đè v0-val. Muốn đổi mode hay đo thêm thì làm ở bản sao.
+- Dùng mock vì API lỗi không bị trừ điểm.
+
+[Cài đặt, slide 93][slide-93] · [Kiểm tra gate, slide 96][slide-96]
 
 [slide-93]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#93
 [slide-96]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#96

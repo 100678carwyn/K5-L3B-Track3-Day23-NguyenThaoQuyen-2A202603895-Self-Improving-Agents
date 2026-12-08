@@ -1,6 +1,6 @@
 # Kiến trúc vòng cải thiện
 
-Ba mặt phẳng giới hạn dữ liệu, quyền ghi và quyền quyết định trong từng bước. Xem [vòng cải thiện ở chương 2, slide 14-20][slide-14] và [phát hành ở chương 8, slide 85-88][slide-85].
+Hệ thống chia ba tầng. Mỗi tầng có giới hạn riêng về dữ liệu, quyền ghi và quyền quyết định. [Chương 2, slide 14-20][slide-14] · [Chương 8, slide 85-88][slide-85]
 
 ```mermaid
 flowchart LR
@@ -29,11 +29,41 @@ flowchart LR
     V0 --> E
 ```
 
-1. **Thực thi.** Agent đọc issue, source và test công khai của tác vụ. Policy AST kiểm patch thay hàm trước khi sandbox chạy test. Client ghi từng lượt vào `results/llm_usage.jsonl`, harness ghi trace theo tác vụ. Bước T0 kiểm đầu vào để các lượt thực thi có cùng điểm xuất phát. [Chương 5, slide 45-48][slide-45] · [Thực hành, slide 93][slide-93]
-2. **Tối ưu.** T1 biến trace dev thành cụm. T3 gửi card dev đã rút gọn cùng cấu hình v0 và tạo một diff trong `candidates/`. Mô hình reflection trả JSON, thao tác ghi do CLI điều phối. Thiết kế này giữ dữ liệu val ngoài đề xuất và cho phép đo tác động của một thay đổi. [Chương 2, slide 14-20][slide-14] · [Thực hành, slide 95][slide-95]
-3. **Phát hành.** Guard kiểm diff và mặt phẳng này xác minh PREREG trước khi khóa ứng viên. Runner dùng lock để đánh giá v0 và v1 trên cùng val. Evaluator trả trạng thái và tag ca biên, gate dùng bằng chứng độc lập để áp ngưỡng. Registry chỉ đổi ACTIVE sau phê duyệt và smoke, rồi kiểm khôi phục state. [Chương 3, slide 25-29][slide-25] · [Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
+## 1. Tầng thực thi: chạy agent
 
-Báo cáo ghép biên bản gate, dự đoán và rollback từ `results/`. Cache xuất ra phục vụ replay. Freeze xác định snapshot để đo held-out sau khi đã chốt phiên bản. [Thực hành, slide 97][slide-97]
+- T0 kiểm đầu vào để mọi lượt chạy có cùng điểm xuất phát.
+- Agent đọc issue, source và test công khai của tác vụ.
+- Policy AST (kiểm cấu trúc mã) xét bản vá hàm trước khi sandbox chạy test.
+- Client ghi mỗi lượt gọi vào `results/llm_usage.jsonl`. Harness ghi trace từng tác vụ.
+
+[Chương 5, slide 45-48][slide-45] · [Thực hành, slide 93][slide-93]
+
+## 2. Tầng tối ưu: đề xuất thay đổi
+
+- T1 gom trace dev thành cụm lỗi.
+- T3 gửi card dev đã rút gọn và cấu hình v0 cho model, nhận về JSON.
+- Lệnh CLI (không phải model) ghi một diff vào `candidates/`.
+- Nhờ vậy dữ liệu val không lọt vào đề xuất, và đo được tác động của đúng một thay đổi.
+
+[Chương 2, slide 14-20][slide-14] · [Thực hành, slide 95][slide-95]
+
+## 3. Tầng phát hành: quyết định
+
+- Guard kiểm diff, PREREG được xác minh, rồi khóa ứng viên.
+- Runner dựa vào lock, chạy v0 và v1 trên cùng tập val.
+- Evaluator trả đạt/trượt và nhãn trường hợp biên.
+- Gate xét bằng chứng đó theo ngưỡng.
+- Registry chỉ đổi `ACTIVE` sau khi được duyệt và qua smoke, rồi kiểm việc khôi phục state.
+
+[Chương 3, slide 25-29][slide-25] · [Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
+
+## Sau quyết định
+
+- Báo cáo lấy kết quả gate, dự đoán và rollback từ `results/`.
+- Cache xuất ra để replay.
+- Freeze chốt phiên bản trước khi đo held-out.
+
+[Thực hành, slide 97][slide-97]
 
 [slide-14]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#14
 [slide-25]: ../../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#25

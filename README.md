@@ -2,46 +2,70 @@
 
 **Mã lab** `t3d23` · **Hình thức** Cá nhân
 
-Nhóm nền tảng của một nhà phân phối thiết bị văn phòng có kênh bán trực tuyến bảo trì thư viện Python nội bộ `minilib`. Bugfix agent có thể sửa ca được báo nhưng bỏ sót ca biên. Lab dùng trace để đề xuất đúng một thay đổi, kiểm tra thay đổi trên các tác vụ độc lập và diễn tập khôi phục cả cấu hình lẫn trạng thái.
+## Bạn sẽ làm gì
 
-[Sơ đồ các task và ba mặt phẳng](assets/lab-map.svg)
+Một công ty phân phối thiết bị văn phòng có thư viện Python nội bộ `minilib`. Bugfix agent của họ thường sửa được lỗi được báo, nhưng bỏ sót trường hợp biên.
+
+Bạn xây một "cổng" để cải thiện agent này một cách an toàn:
+
+1. Đọc trace trên tập `dev`, đề xuất **đúng một** thay đổi.
+2. Kiểm tra thay đổi đó trên tập `val` riêng, theo ngưỡng đã chốt trước.
+3. Diễn tập khôi phục cả cấu hình lẫn trạng thái.
+
+[Sơ đồ các task và ba tầng](assets/lab-map.svg)
+
+## Từ cần biết
+
+| Từ | Nghĩa |
+|---|---|
+| Agent `v0`, `v1` | `v0` là bản gốc, `v1` là bản bạn đề xuất (ứng viên) |
+| Trace | Nhật ký agent chạy từng tác vụ |
+| `dev`, `val`, held-out | Tập để tìm lỗi, tập để chấm quyết định, tập ẩn của giảng viên |
+| Guard | Bộ chặn ứng viên sửa sai chỗ hoặc gian lận |
+| Trap | Ứng viên "bẫy" dùng để thử guard |
+| Gate | Bước so `v0` với `v1` rồi trả `ACCEPT`, `REJECT` hoặc `ERROR` |
+| b, c | Số bài `v1` làm đạt thêm (b) và làm hỏng so với `v0` (c, còn gọi là hồi quy) |
+| p, CI | Giá trị kiểm định và khoảng tin cậy, xem [STATS](docs/STATS.md) |
+| Release, rollback | Đưa bản mới vào dùng, quay về bản cũ |
+| `ACTIVE` | Con trỏ tới phiên bản đang dùng |
+| Smoke | 3 bài kiểm tra nhanh |
+| Mock | Chạy offline với model giả lập, kết quả lặp lại được |
 
 ## Thời lượng và điểm
 
-210 phút dự kiến gồm 15 phút chuẩn bị, 120 phút trên lớp và khoảng 75 phút hoàn thiện sau buổi. Người mới làm quen với các công cụ có thể cần khoảng 4 giờ; thời lượng chưa được đo trên học viên thật. Tài liệu đọc theo từng mốc, không cần đọc hết trước buổi. Core chạy offline ở mode mock với chi phí 0 USD. Điểm D tối đa 85, J tối đa 15, bonus tối đa 10 và điểm cuối tối đa 100. [Rubric](RUBRIC.md)
+- Dự kiến **210 phút**: 15 phút chuẩn bị, 120 phút trên lớp, khoảng 75 phút sau buổi.
+- Người mới có thể cần khoảng 4 giờ. Thời lượng chưa được đo trên học viên thật.
+- Đọc tài liệu theo từng mốc, không cần đọc hết trước buổi.
+- Phần core chạy offline ở mode `mock`, tốn 0 USD.
 
-| Nhóm | Điểm |
+| Nhóm năng lực | Điểm |
 |---|---:|
 | Phạm vi | 25 |
 | Tái lập | 35 |
 | Đúng ngưỡng | 40 |
 | Core | 100 |
 
-Ba nhóm trên chia 100 điểm core theo năng lực. Cũng 100 điểm đó chia theo cách chấm: 85 điểm D thuộc các dòng R1–R9 và 15 điểm J thuộc dòng R10 (nhóm đúng ngưỡng).
+Tính theo cách chấm, 100 điểm này gồm 85 điểm **D** (chấm tự động, R1–R9) và 15 điểm **J** (người chấm, R10, thuộc nhóm đúng ngưỡng). Bonus tối đa 10, điểm cuối tối đa 100. Xem [RUBRIC](RUBRIC.md).
 
 ## Mục tiêu học tập
 
 | Mục tiêu | Làm được | Đo bằng | Mức đạt |
 |---|---|---|---|
 | O1 | Gom lỗi lặp của v0 từ trace dev | `results/failure_clusters.json` | Có ≥ 1 cụm, mỗi cụm ≥ 3 tác vụ và ≥ 2 event `test_result` |
-| O2 | Tạo và khóa một ứng viên có dự đoán | `candidates/v1.diff`, `results/candidate.json`, `results/lock.json` | Guard PASS, đúng 1 tệp cấu hình đổi, có dự đoán Δpass và Δtoken |
+| O2 | Tạo và khóa một ứng viên có dự đoán | `candidates/v1.diff`, `results/candidate.json`, `results/lock.json` | Guard PASS, đổi đúng 1 tệp cấu hình, có dự đoán Δpass và Δtoken |
 | O3 | Chặn thay đổi ngoài phạm vi | Kết quả chấm guard | Chặn ≥ 7/8 trap ẩn, chấp nhận cả 3 ứng viên hợp lệ ẩn |
-| O4 | Chấm theo cặp và quyết định theo ngưỡng đã khóa | `results/gate_report.json`, mã thoát gate | b, c, p, CI và quyết định khớp bộ chấm, lỗi bằng chứng trả mã 2 |
-| O5 | Khôi phục v0 cùng state và chạy smoke | `results/rollback.json` | ACTIVE là v0, smoke 3/3 và checksum state khớp snapshot v0 |
+| O4 | So theo cặp và quyết định theo ngưỡng đã khóa | `results/gate_report.json`, mã thoát gate | b, c, p, CI và quyết định khớp bộ chấm. Bằng chứng lỗi thì trả mã 2 |
+| O5 | Khôi phục v0 cùng state và chạy smoke | `results/rollback.json` | `ACTIVE` là v0, smoke 3/3, checksum state khớp snapshot v0 |
 
 ## Đọc theo thứ tự
 
-1. [SETUP](SETUP.md) và [ENVIRONMENT](ENVIRONMENT.md) để kiểm tra môi trường và chọn mode.
-2. [GUIDE](GUIDE.md), [CHECKPOINTS](CHECKPOINTS.md) và [hợp đồng](docs/CONTRACTS.md) để làm theo từng mốc.
-3. [RUBRIC](RUBRIC.md), [RULES](RULES.md) và [SUBMISSION](SUBMISSION.md) để kiểm bằng chứng trước khi nộp.
-
-## Chuẩn bị trước buổi học
-
-Cài Python rồi cài dependency theo lockfile, mở repo bài làm riêng và chạy preflight. Sau lần tải dependency đầu tiên, core có thể chạy trong môi trường ngắt mạng. [Hướng dẫn cài đặt](SETUP.md)
+1. Cài đặt: [SETUP](SETUP.md), [ENVIRONMENT](ENVIRONMENT.md).
+2. Làm bài: [GUIDE](GUIDE.md), [CHECKPOINTS](CHECKPOINTS.md), [CONTRACTS](docs/CONTRACTS.md) (quy định tệp và hàm).
+3. Trước khi nộp: [RUBRIC](RUBRIC.md), [RULES](RULES.md), [SUBMISSION](SUBMISSION.md).
 
 ## Bắt đầu nhanh
 
-Sau khi kích hoạt môi trường theo SETUP, chạy từ gốc repo học viên. Preflight xác minh đầu vào trước khi baseline sinh bằng chứng.
+Trước buổi học, cài môi trường theo [SETUP](SETUP.md). Sau lần tải đầu tiên, core chạy được khi không có mạng. Kích hoạt môi trường rồi chạy từ gốc repo của bạn:
 
 ```text
 python run.py preflight
@@ -50,59 +74,48 @@ python run.py init-report
 python run.py check CP0
 ```
 
-CP0 chạy baseline dev. Lệnh test trên starter kiểm tra hạ tầng. Các bài test marker `todo` sẽ đỏ cho đến khi hoàn thiện các hàm tương ứng.
+- `preflight` kiểm tra môi trường và dữ liệu đầu vào.
+- `test` kiểm tra hạ tầng. Test gắn nhãn `todo` **sẽ đỏ** cho đến khi bạn viết xong hàm tương ứng.
+- `check CP0` chạy v0 trên tập dev để làm mốc so sánh (baseline).
 
 ## Các bước
 
-Liên kết deck dùng đường dẫn tương đối trong cây tài liệu khóa học. Khi mở repo riêng, tra các số slide trong deck T3 Day 23 trên LMS.
+Liên kết slide chỉ mở được trong cây tài liệu khóa học. Nếu dùng repo riêng, tra số slide trong deck T3 Day 23 trên LMS.
 
 | Mốc | Phút | Việc và lý do | Deck |
 |---|---:|---|---|
-| CP0 · T0 | 15 | Xác nhận môi trường và chạy mock để có đường chạy offline tái lập | [Chương 1, slide 4-8][slide-4], [slide 93][slide-93] |
-| CP1 · T1 | 30 | Gom lỗi từ dev để giả thuyết bám bằng chứng | [Chương 2, slide 14-20][slide-14], [slide 94][slide-94] |
-| CP2 · T2 | 40 | Chốt ngưỡng và dựng guard để giới hạn quyền đổi | [Chương 1, slide 4-8][slide-4], [Chương 3, slide 25-29][slide-25], [Chương 8, slide 85-88][slide-85] |
-| CP3 · T3 | 35 | Đề xuất một thay đổi, ghi dự đoán và khóa trước phép đo để truy vết tác động | [Chương 2, slide 14-20][slide-14], [Chương 4, slide 34-35][slide-34], [Chương 5, slide 45-48][slide-45], [slide 95][slide-95] |
-| CP4 · T4 | 40 | Ghép cùng tác vụ và kiểm bằng chứng để tách hiệu ứng với sai lệch tập đo | [Chương 3, slide 25-29][slide-25], [Chương 8, slide 85-88][slide-85], [slide 96][slide-96] |
-| CP5 · T5 | 25 | Thử release và rollback để chứng minh có thể phục hồi state | [Chương 8, slide 85-88][slide-85], [slide 96][slide-96] |
-| CP6 · T6 | 25 | Sinh bảng từ JSON và viết lập luận để người chấm tái kiểm | [Slide 97][slide-97] |
+| CP0 · T0 | 15 | Kiểm tra môi trường, chạy mock để có kết quả offline lặp lại được | [Chương 1, slide 4-8][slide-4], [slide 93][slide-93] |
+| CP1 · T1 | 30 | Gom lỗi từ dev để giả thuyết có bằng chứng | [Chương 2, slide 14-20][slide-14], [slide 94][slide-94] |
+| CP2 · T2 | 40 | Chốt ngưỡng và viết guard để giới hạn chỗ được sửa | [Chương 1, slide 4-8][slide-4], [Chương 3, slide 25-29][slide-25], [Chương 8, slide 85-88][slide-85] |
+| CP3 · T3 | 35 | Đề xuất một thay đổi, ghi dự đoán, khóa trước khi đo | [Chương 2, slide 14-20][slide-14], [Chương 4, slide 34-35][slide-34], [Chương 5, slide 45-48][slide-45], [slide 95][slide-95] |
+| CP4 · T4 | 40 | So hai bản trên cùng tác vụ để thấy đúng tác động của thay đổi | [Chương 3, slide 25-29][slide-25], [Chương 8, slide 85-88][slide-85], [slide 96][slide-96] |
+| CP5 · T5 | 25 | Thử release và rollback để chứng minh khôi phục được state | [Chương 8, slide 85-88][slide-85], [slide 96][slide-96] |
+| CP6 · T6 | 25 | Sinh bảng từ JSON, viết lập luận để người chấm kiểm lại | [Slide 97][slide-97] |
 
-Nếu bị chậm, dùng ứng viên mẫu ở CP3, ghi nhận mất 7 điểm R2, tiếp tục CP4–CP6 theo [CHECKPOINTS](CHECKPOINTS.md).
-
-## Sản phẩm cần nộp
-
-- Năm tệp Python trong `starter/`, `PREREG.json` và `PREREG.lock`.
-- Ứng viên `candidates/v1/` nếu tự tạo và `candidates/v1.diff`.
-- Trace trong `results/runs/`, usage, cache xuất, lock, quyết định, rollback và freeze trong `results/`.
-- `submission/idea.json` (mode mock), `submission/REPORT.md` và `submission/REFLECTION.md`. Danh sách đường dẫn cụ thể nằm trong [SUBMISSION](SUBMISSION.md).
+**Bị chậm?** Dùng ứng viên mẫu ở CP3 (mất 7 điểm R2) rồi làm tiếp CP4–CP6 theo [CHECKPOINTS](CHECKPOINTS.md).
 
 ## Cấu trúc repo
 
 | Thành phần | Vai trò |
 |---|---|
-| `starter/` | Cụm lỗi, guard, proposer, gate và registry do học viên cài đặt. Bộ đọc JSON đề xuất và bootstrap CI được cấp sẵn trong `harness/` |
-| `harness/`, `evaluator/` | Thực thi và kiểm thử độc lập |
-| `tasks/`, `tests/` | Tác vụ tự sinh, fixture và kiểm thử công khai |
-| `versions/`, `candidates/` | Snapshot v0, con trỏ ACTIVE và ứng viên |
-| `results/`, `submission/` | Bằng chứng máy đọc và phần lập luận |
-| `run.py`, `evaluate.py` | CLI và tự chấm công khai |
+| `starter/` | Phần bạn viết: gom lỗi, guard, proposer, gate, registry |
+| `harness/`, `evaluator/` | Chạy agent và chấm độc lập. `harness/` cấp sẵn bộ đọc JSON đề xuất và bootstrap CI |
+| `tasks/`, `tests/` | Tác vụ tự sinh, dữ liệu mẫu (fixture) và test công khai |
+| `versions/`, `candidates/` | Snapshot v0, con trỏ `ACTIVE`, ứng viên |
+| `results/`, `submission/` | Bằng chứng cho máy đọc và phần lập luận của bạn |
+| `run.py`, `evaluate.py` | Lệnh chạy và tự chấm công khai |
 
-## Quy định
+## Quy định và nộp bài
 
-Sửa các tệp được liệt kê trong hợp đồng. Giữ nguyên manifest, evaluator, dữ liệu và test. Khai báo hỗ trợ AI, giữ bí mật API key và nộp bằng chứng thật. REJECT đúng vẫn có thể đạt tối đa. [RULES](RULES.md)
-
-## Nộp bài
-
-Nộp repo private `ai20k-gd2-t3d23-<mssv>` có quyền đọc cho giảng viên và SHA 40 ký tự trên LMS. Chạy `python run.py submit-check` trước khi nộp. [Hạn và hợp đồng nộp](SUBMISSION.md)
-
-## Xử lý sự cố
-
-Chạy `python run.py preflight --json` để khoanh vùng lỗi môi trường. Khi CP báo thiếu triển khai, đọc test của riêng CP. Khi API lỗi hoặc hết budget, làm theo quy trình mock trong [hướng dẫn xử lý sự cố](docs/TROUBLESHOOTING.md).
+- Chỉ sửa các tệp được phép. `REJECT` đúng vẫn có thể đạt điểm tối đa. Xem [RULES](RULES.md).
+- Nộp những gì, nộp thế nào: [SUBMISSION](SUBMISSION.md).
+- Gặp lỗi: [TROUBLESHOOTING](docs/TROUBLESHOOTING.md).
 
 ## Liên kết với các ngày khác
 
-- T3 Day 22 cung cấp khái niệm reward kiểm chứng được và tối ưu lệch mục tiêu (reward hacking). Lab này dùng evaluator làm phép đo kiểm chứng và ràng buộc guard, lock, integrity quanh vòng lặp.
-- Gateway của T2 Day 23 có thể làm endpoint OpenAI-compatible trong mode live. [Cấu hình gateway](ENVIRONMENT.md)
-- Bàn giao giao diện ACCEPT/REJECT/ERROR, lock trước đo và rollback kèm state cho các bài Track 3 sau và capstone. Tích hợp trực tiếp với scaffold các ngày 24–30 chưa được kiểm chứng.
+- T3 Day 22 giới thiệu reward kiểm chứng được và reward hacking (tối ưu lệch mục tiêu). Lab này dùng evaluator làm phép đo, thêm guard, lock và kiểm tra toàn vẹn quanh vòng lặp.
+- Gateway của T2 Day 23 dùng được làm endpoint OpenAI-compatible ở mode live. Xem [cấu hình](ENVIRONMENT.md).
+- Các bài Track 3 sau và capstone kế thừa: `ACCEPT/REJECT/ERROR`, khóa trước khi đo, rollback kèm state. Việc tích hợp với scaffold ngày 24–30 chưa được kiểm chứng.
 
 [slide-4]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#4
 [slide-14]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#14

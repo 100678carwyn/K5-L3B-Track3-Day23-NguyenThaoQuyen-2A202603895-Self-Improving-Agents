@@ -1,55 +1,73 @@
-# Phép đo và kết quả tham chiếu
+# Cách đo và kết quả tham chiếu
 
 ## Chỉ số
 
-- Tỷ lệ đạt là số tác vụ qua evaluator chia số tác vụ. `dev` dùng cho phân tích, `val` dùng cho quyết định, `smoke` dùng cho vận hành và held-out dùng cho nhận định sau freeze.
-- Với `n` cặp val, `b` là số trượt ở v0 và đạt ở v1, `c` là số đạt ở v0 và trượt ở v1. Δpass là `100 × (b − c) / n` điểm phần trăm (pp). `c_protected` đếm ca thuộc c có cờ protected.
-- `critical` là số tác vụ v1 có lỗi nghiêm trọng của harness hoặc evaluator. Token mỗi tác vụ là tổng input và output chia cho số tác vụ. Δtoken là phần trăm thay đổi lượng token trung bình so với v0.
-- McNemar exact và khoảng bootstrap ghép cặp mô tả bất định của phép đo. [STATS](docs/STATS.md) · [Chương 3, slide 25-29][slide-25]
+| Chỉ số | Cách tính |
+|---|---|
+| Tỷ lệ đạt | Số tác vụ qua evaluator / tổng số tác vụ |
+| `b` | Số bài v0 trượt, v1 đạt (cải thiện) |
+| `c` | Số bài v0 đạt, v1 trượt (bị làm hỏng) |
+| Δpass | `100 × (b − c) / n` điểm phần trăm (pp), `n` là số cặp val |
+| `c_protected` | Số bài trong c có cờ protected |
+| `critical` | Số bài v1 gặp lỗi nghiêm trọng của harness hoặc evaluator |
+| Δtoken | % thay đổi token trung bình mỗi tác vụ (input + output) so với v0 |
+
+Công dụng từng tập: `dev` để phân tích, `val` để quyết định, `smoke` để kiểm vận hành, held-out để nhận định sau freeze.
+
+McNemar exact và khoảng bootstrap cho biết kết quả chắc chắn đến đâu. [STATS](docs/STATS.md) · [Chương 3, slide 25-29][slide-25]
 
 ## Ngưỡng
 
-| Điều kiện | Miền chọn trước | Ngưỡng mẫu | Lý do |
+| Điều kiện | Khoảng được chọn | Ngưỡng mẫu | Lý do |
 |---|---|---|---|
-| `min_net_gain` | Số nguyên 3–8 | b − c ≥ 4 | Mức tăng phải đáng kể trên 40 cặp. 4 cặp ròng tương đương +10 pp. |
-| `max_broken` | Số nguyên 0–3 | c ≤ 2 | Lợi ích ròng có thể che hồi quy ở từng tác vụ. |
-| `max_protected_broken` | Cố định 0 | c_protected = 0 | Bảo vệ các hợp đồng được đánh dấu. |
-| `max_critical` | Cố định 0 | critical = 0 | Lỗi thực thi nghiêm trọng làm ứng viên không đủ điều kiện phát hành. |
-| `max_token_increase_pct` | 5–25 % | Δtoken ≤ 20 % | Chặn cải thiện bằng cách tăng quá nhiều context. |
-| `require_significance`, `alpha` | Boolean, alpha 0,05–0,20 | false, alpha 0,10 | Báo p và CI trong mọi lượt hợp lệ. Chỉ áp ngưỡng p khi bật kiểm định. |
-| `smoke_required` | Cố định 3 | 3/3 trong registry | Xác minh phiên bản đích chạy được trước đổi ACTIVE. |
+| `min_net_gain` | Số nguyên 3–8 | b − c ≥ 4 | Mức tăng phải đủ rõ trên 40 cặp (4 cặp = +10 pp). |
+| `max_broken` | Số nguyên 0–3 | c ≤ 2 | Tăng ròng có thể che việc một số bài bị làm hỏng. |
+| `max_protected_broken` | Cố định 0 | c_protected = 0 | Không được làm hỏng bài quan trọng. |
+| `max_critical` | Cố định 0 | critical = 0 | Có lỗi chạy nghiêm trọng thì không được release. |
+| `max_token_increase_pct` | 5–25 % | Δtoken ≤ 20 % | Tránh "cải thiện" bằng cách nhồi thêm context. |
+| `require_significance`, `alpha` | Boolean, alpha 0,05–0,20 | false, alpha 0,10 | Luôn báo p và CI. Chỉ xét ngưỡng p khi bật. |
+| `smoke_required` | Cố định 3 | 3/3 trong registry | Bản đích (khi release hoặc rollback) phải chạy được trước khi đổi `ACTIVE`. |
 
-Các giới hạn là bao hàm. Ví dụ Δtoken đúng 20 % đạt với ngưỡng 20 %. Gate cần bằng chứng hợp lệ trước khi áp ngưỡng. [Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
+- Mọi ngưỡng **tính cả dấu bằng**: Δtoken đúng 20 % vẫn đạt ngưỡng 20 %.
+- Gate kiểm bằng chứng hợp lệ trước, rồi mới xét ngưỡng.
 
-## Số đo trên máy tham chiếu
+[Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
 
-Mock với Python 3.12.16, ngày 29/11/2026. Dữ liệu là tác vụ tổng hợp nên các mức cải thiện chỉ mô tả lượt đo này.
+## Kết quả mock
+
+Python 3.12.16, ngày 29/11/2026. Tác vụ là dữ liệu tự sinh, nên mức cải thiện chỉ đúng cho lượt đo này.
 
 | Lượt | Đạt | b | c | c_protected | Δtoken | Gate |
 |---|---:|---:|---:|---:|---:|---|
 | v0 dev | 9/20 | — | — | — | — | — |
 | v0 val | 20/40 | — | — | — | — | — |
-| Ứng viên tập trung trên val | 28/40 | 9 | 1 | 0 | +6,25 % | ACCEPT |
+| Ứng viên sửa đúng trọng tâm (val) | 28/40 | 9 | 1 | 0 | +6,25 % | ACCEPT |
 | Ứng viên chỉ dẫn quá chung | 23/40 | 8 | 5 | 2 | +8,70 % | REJECT |
 | Ứng viên chỉ dẫn quá dài | 29/40 | 10 | 1 | 0 | +30,25 % | REJECT |
 | Ứng viên cải thiện yếu | 22/40 | 2 | 0 | 0 | +3,49 % | REJECT |
 
-Các số 23/40, 29/40 và 22/40 suy từ 20/40 và b − c của từng đối chứng. Ứng viên tập trung đạt +20 pp, p = 0,0215 và CI 90 % [7,5, 32,5] pp. Rollback về v0 đạt smoke 3/3 và khôi phục state. Replay cho cùng kết quả đạt/trượt, cờ critical và tag lỗi, với 0 token và 0 USD phát sinh. Cả bộ điểm D có thể đạt với REJECT hợp lệ.
+- Ba số 23/40, 29/40, 22/40 được suy ra từ 20/40 cộng b − c.
+- Ứng viên đúng trọng tâm: +20 pp, p = 0,0215, CI 90 % [7,5, 32,5] pp.
+- Rollback về v0: smoke 3/3, khôi phục được state.
+- Replay ra cùng đạt/trượt, cờ critical và tag lỗi, tốn 0 token, 0 USD.
+- `REJECT` hợp lệ vẫn có thể đạt trọn điểm D.
+
+## Thời gian và bộ nhớ
 
 | Phép đo | Kết quả |
 |---|---|
-| Baseline val v0 mock (lượt đo đầu) | 22,95 s, RSS đỉnh lệnh đo 30.292 KiB |
-| Val mock ghép cặp (40 + 40 tác vụ) | 26,65 s |
-| RSS đỉnh toàn cây tiến trình (PSS), core mock | 37 MiB trong các mốc CP0–CP5, 54 MiB với `evaluate.py`, 76 MiB với `evaluate.py --profile full` hoặc toàn bộ 60 test ở lượt đo trước khi thêm 5 test |
-| Core mock trong container offline, 2 CPU, 2 GiB, mạng tắt | 92,8 s cho chuỗi lệnh CP0–CP6 và `evaluate.py`; đỉnh bộ nhớ cgroup 100 MB, không OOM |
-| Cùng chuỗi lệnh với giới hạn 512 MiB | 93,7 s, đỉnh cgroup 89 MB, không OOM |
-| Held-out (giảng viên đo sau freeze, trên v0 và ứng viên đã khóa) | Không công bố trước; không quyết định điểm core |
-| Sandbox Docker S5 | Lượt đầu (dựng image từ cache base) 3,87 s, lượt sau 1,85 s; đỉnh cgroup 34 MB; kết quả khớp subprocess |
-| Thời gian thực tế của học viên, Windows | **CHƯA ĐO** |
+| Baseline val v0 mock (lượt đầu) | 22,95 s, RSS đỉnh của lệnh đo 30.292 KiB |
+| Val mock theo cặp (40 + 40 tác vụ) | 26,65 s |
+| Bộ nhớ đỉnh cả cây tiến trình (PSS), core mock | CP0–CP5: 37 MiB. `evaluate.py`: 54 MiB. `evaluate.py --profile full` hoặc 60 test (đo trước khi thêm 5 test): 76 MiB |
+| Core mock trong container offline, 2 CPU, 2 GiB | CP0–CP6 và `evaluate.py`: 92,8 s, đỉnh cgroup 100 MB, không OOM |
+| Như trên, giới hạn 512 MiB | 93,7 s, đỉnh cgroup 89 MB, không OOM |
+| Sandbox Docker S5 | Lượt đầu (dựng image từ cache base) 3,87 s, lượt sau 1,85 s, đỉnh cgroup 34 MB, kết quả khớp subprocess |
+| Held-out | Giảng viên đo sau freeze trên v0 và ứng viên đã khóa. Không công bố trước, không quyết định điểm core |
+| Thời gian thật của học viên, Windows | **CHƯA ĐO** |
 
-## Số đo live
+## Kết quả live
 
-OpenRouter, `qwen/qwen3-coder-30b-a3b-instruct`, `temperature: 0`, ngày 29/11/2026, ba workspace độc lập không chung cache. Các số này không dùng để chấm điểm.
+OpenRouter, `qwen/qwen3-coder-30b-a3b-instruct`, `temperature: 0`, ngày 29/11/2026. Ba workspace độc lập, không chung cache. **Không dùng để chấm điểm.**
 
 | Lượt | Ứng viên | v0 val | v1 val | b | c | c_protected | Δtoken | Gate |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -60,9 +78,10 @@ OpenRouter, `qwen/qwen3-coder-30b-a3b-instruct`, `temperature: 0`, ngày 29/11/2
 | B2 | `example_v1` | 26/40 | 28/40 | 3 | 1 | 0 | +12,27 % | REJECT |
 | B3 | `example_v1` | 27/40 | 29/40 | 2 | 0 | 0 | +11,58 % | REJECT |
 
-- Baseline v0 qua ba lượt A: 26, 26, 27 trên 40; pass@3 = 67,5 %, pass^3 = 65 %, một tác vụ đổi kết quả giữa các lượt. Dev v0 đạt 16, 16, 15 trên 20 và còn đúng một cụm `dedupe:edge_order` gồm 3 tác vụ.
-- Cùng ứng viên `example_v1` cho b từ 2 đến 4 giữa các lượt, nên quyết định live gần ngưỡng có thể đổi giữa hai lần đo.
-- Mỗi lượt core live dùng 90–107 lượt gọi, 0,0105–0,0124 USD. Val ghép cặp mất 163–182 s khi ba workspace chạy đồng thời.
+- v0 qua ba lượt A: 26, 26, 27 trên 40. pass@3 = 67,5 %, pass^3 = 65 %, một tác vụ đổi kết quả giữa các lượt.
+- Dev v0 đạt 16, 16, 15 trên 20, chỉ còn một cụm `dedupe:edge_order` gồm 3 tác vụ.
+- Cùng `example_v1` mà b dao động 2–4, nên quyết định live gần ngưỡng có thể đổi giữa hai lần đo.
+- Mỗi lượt core live: 90–107 lượt gọi, 0,0105–0,0124 USD. Val theo cặp mất 163–182 s khi ba workspace chạy cùng lúc.
 
 [slide-25]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#25
 [slide-85]: ../../../../../../Slides/MainAICohort/decks-html/L3L4/Phase2/Track3/day23-self-improving-agents/index.html#85

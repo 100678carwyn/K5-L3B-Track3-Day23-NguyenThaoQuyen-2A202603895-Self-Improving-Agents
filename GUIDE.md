@@ -1,71 +1,148 @@
 # Hướng dẫn thực hành
 
-Chạy lệnh từ gốc repo học viên. Liên kết slide chỉ mở được trong cây tài liệu khóa học, ở repo riêng tra số slide trên LMS. Giữ mode mock xuyên suốt đường core. Các fixture dưới `tests/fixtures/` giúp phát triển từng mốc khi bằng chứng từ mốc trước còn thiếu. [Trình tự, slide 93–97][slide-93]
+- Chạy mọi lệnh từ gốc repo của bạn.
+- Giữ mode `mock` cho toàn bộ phần core.
+- Thiếu kết quả của mốc trước? Dùng dữ liệu mẫu trong `tests/fixtures/` để làm tiếp.
+- Liên kết slide chỉ mở được trong cây tài liệu khóa học. Repo riêng thì tra số slide trên LMS. [Trình tự, slide 93–97][slide-93]
 
-## CP0 · Dựng đường chạy offline
+## CP0 · Chạy được offline
 
-Cài theo SETUP, chạy `python run.py preflight`, `python run.py init-report` và `python run.py check CP0`. Xem `MUTABLE.json`, `PREREG.template.json` và hợp đồng để phân biệt cấu hình agent với điều kiện chấm. Preflight giúp phát hiện lệch phiên bản hoặc checksum trước khi tạo bằng chứng. Nếu kẹt, chạy preflight với `--json` và xử lý trường có giá trị `false`. [Chương 1, slide 4-8][slide-4] · [Thực hành, slide 93][slide-93]
+1. Cài theo [SETUP](SETUP.md).
+2. Chạy `python run.py preflight`, `python run.py init-report`, `python run.py check CP0`.
+3. Xem `MUTABLE.json` (được sửa gì), `PREREG.template.json` (ngưỡng chấm) và [CONTRACTS](docs/CONTRACTS.md).
+
+**Kẹt:** chạy `python run.py preflight --json` rồi sửa mục có giá trị `false`.
+
+[Chương 1, slide 4-8][slide-4] · [Thực hành, slide 93][slide-93]
 
 ## CP1 · Chọn lỗi lặp của v0
 
-1. Chạy `python run.py dev --version v0` nếu thiếu trace `results/runs/v0-dev.jsonl`. Đọc vài dòng để thấy evaluator có thể trượt dù test công khai đạt.
-2. Hoàn thiện `starter/analyze.py`. Chạy `python run.py analyze`. Trong `results/failure_clusters.json`, điền `hypothesis` cho cụm định chọn và dẫn bằng chứng dev. Một giả thuyết gắn với hợp đồng của họ lỗi giúp kiểm tra tác động của một thay đổi.
-3. Khi kẹt, dùng fixture dev và val trong `tests/fixtures/traces/`. Xem một dòng có nhiều event và đối chiếu `task_id` của evidence với trace gốc.
+1. Nếu chưa có `results/runs/v0-dev.jsonl`, chạy `python run.py dev --version v0`. Đọc vài dòng: có bài qua test công khai nhưng evaluator vẫn chấm trượt.
+2. Viết `starter/analyze.py`, rồi chạy `python run.py analyze`.
+3. Mở `results/failure_clusters.json`. Với cụm bạn định chọn, điền `hypothesis` (giả thuyết nguyên nhân) và dẫn bằng chứng dev.
+
+**Kẹt:** dùng dữ liệu mẫu trong `tests/fixtures/traces/`. Một dòng trace có nhiều event. Đối chiếu `task_id` trong evidence với trace gốc.
 
 [Chương 2, slide 14-20][slide-14] · [Thực hành, slide 94][slide-94]
 
-## CP2 · Chốt ngưỡng và bảo vệ bề mặt
+## CP2 · Chốt ngưỡng và viết guard
 
-1. Chép `PREREG.template.json` thành `PREREG.json`, chọn ngưỡng trong miền ở [BENCHMARK](BENCHMARK.md). Ghi lý do chọn vào dòng “Lý do chọn ngưỡng trước val” của `submission/REPORT.md`; `PREREG.json` không nhận thêm khóa. Chạy `python run.py prereg lock` và `python run.py prereg verify`. Khóa trước khi có ứng viên để quyết định tránh phụ thuộc vào kết quả val.
-2. Hoàn thiện `starter/guard.py`, chạy `python run.py check CP2`. Đọc trường `mutable` cùng các giới hạn trong `MUTABLE.json`. Nếu kẹt, đối chiếu một ứng viên hợp lệ và một trap công khai trong `tests/fixtures/` để xác định đường dẫn thay đổi và nội dung làm guard trả mã lý do.
-3. Commit `CP2: prereg` với guard và hai tệp PREREG, trước khi tạo ứng viên hoặc diff v1. Git cung cấp dấu mốc để người chấm tái kiểm.
+Chốt ngưỡng **trước** khi có ứng viên, để quyết định không bị kết quả val chi phối.
+
+1. Chép `PREREG.template.json` thành `PREREG.json`. Chọn ngưỡng trong khoảng cho phép ở [BENCHMARK](BENCHMARK.md).
+2. Ghi lý do vào dòng “Lý do chọn ngưỡng trước val” trong `submission/REPORT.md`. Không thêm trường mới vào `PREREG.json`.
+3. Chạy `python run.py prereg lock`, rồi `python run.py prereg verify`.
+4. Viết `starter/guard.py`, chạy `python run.py check CP2`. Đọc trường `mutable` và các giới hạn trong `MUTABLE.json`.
+5. Commit `CP2: prereg` gồm guard và hai tệp PREREG. Commit này phải có **trước** ứng viên hoặc diff v1.
+
+**Kẹt:** so một ứng viên hợp lệ với một trap công khai trong `tests/fixtures/`. Xem tệp nào đổi và nội dung nào khiến guard phải trả mã lý do.
 
 [Chương 1, slide 4-8][slide-4] · [Chương 3, slide 25-29][slide-25] · [Chương 8, slide 85-88][slide-85]
 
 ## CP3 · Đề xuất và khóa một ứng viên
 
-1. Đọc `harness/proposals.py` (schema, bộ đọc JSON và hàm ghi diff được cấp sẵn), rồi hoàn thiện hai hàm trong `starter/propose.py`. Proposer nhận tối đa 3 card dev đã rút gọn cùng cấu hình v0. Mỗi ứng viên đổi một bề mặt, nhờ đó có thể gắn kết quả với thay đổi cụ thể.
-2. Mode mock không có model đề xuất, nên ý tưởng là của người học. `init-report` đã tạo `submission/idea.json`. Điền các trường sau từ trace dev.
-   - `target_cluster`: khóa cụm trong `results/failure_clusters.json`.
-   - `hypothesis`: giả thuyết về nguyên nhân.
-   - `lesson`: một đến ba câu tiếng Anh sẽ được nối vào cuối prompt v0. Mỗi câu phải dẫn được về một hợp đồng đọc thấy trong `tasks/dev/<task_id>/issue.md` hoặc source dev.
-   - `evidence_task_ids`: ít nhất 2 `task_id` trượt thuộc cụm đã chọn.
-   - `predicted_delta_pp`, `predicted_token_change_pct`: hai số dự đoán trước khi đo.
+Mỗi ứng viên chỉ đổi **một chỗ**, để biết kết quả thay đổi là do đâu.
 
-   Mock chỉ bọc các trường này thành đề xuất JSON. Mô hình mock chấm bằng cách so từ khóa theo họ tác vụ, nên cách diễn đạt có ảnh hưởng và kết quả REJECT là bình thường. Không đọc `harness/llm_mock.py`, `patches.json` hoặc `evaluator/` để viết `lesson` ([RULES](RULES.md)). Ở mode live, model viết đề xuất và `idea.json` không được dùng.
-3. Chạy `python run.py propose`, đọc `candidates/v1.diff` và hai dự đoán trong `results/candidate.json`. Muốn sửa trước khi khóa, xóa `candidates/v1/`, `candidates/v1.diff`, `results/candidate.json`, sửa `idea.json` rồi chạy lại. Nếu sửa tay ứng viên, đồng bộ diff cùng metadata, đặt `edited_by_human: true` và giải thích trong báo cáo.
-4. Chạy `python run.py lock`, kiểm tra `python run.py check CP3` và commit `CP3: candidate locked` với `submission/idea.json`, ứng viên, diff, metadata và lock. Hai dự đoán được khóa cùng snapshot trước phép đo. Sau khi đã xem kết quả val, không viết lại ứng viên trên workspace này.
-5. Khi kẹt, kiểm hợp đồng messages và schema Proposal bằng fixture CP3. Đường rút gọn là `python run.py lock --candidate example_v1` trong workspace chưa có ứng viên v1, diff, candidate metadata hoặc lock. Lệnh sinh diff và metadata có `used_example: true`. Bỏ qua việc triển khai proposer khi dùng đường này và tiếp tục CP4–CP6. Guard vẫn phải hoạt động.
+### 1. Viết proposer
+
+Đọc `harness/proposals.py` (cấp sẵn schema, bộ đọc JSON, hàm ghi diff). Viết hai hàm trong `starter/propose.py`. Proposer nhận cấu hình v0 và tối đa 3 card (bản tóm tắt cụm lỗi dev).
+
+### 2. Điền ý tưởng của bạn
+
+Mode mock không có model nghĩ hộ. Điền `submission/idea.json` (đã tạo bởi `init-report`) từ trace dev:
+
+| Trường | Điền gì |
+|---|---|
+| `target_cluster` | Khóa (`key`) của cụm trong `results/failure_clusters.json` |
+| `hypothesis` | Giả thuyết về nguyên nhân |
+| `lesson` | 1–3 câu **tiếng Anh**, sẽ nối vào cuối prompt v0. Mỗi câu phải dựa trên yêu cầu đọc được trong `tasks/dev/<task_id>/issue.md` hoặc source dev |
+| `evidence_task_ids` | Ít nhất 2 `task_id` bị trượt thuộc cụm đã chọn |
+| `predicted_delta_pp` | Dự đoán tỷ lệ đạt thay đổi bao nhiêu điểm phần trăm |
+| `predicted_token_change_pct` | Dự đoán số token thay đổi bao nhiêu % |
+
+- Mock chỉ đóng gói các trường này thành đề xuất JSON.
+- Model mock phản ứng theo từ khóa của từng nhóm tác vụ, nên cách viết `lesson` có ảnh hưởng. Bị `REJECT` là bình thường.
+- **Không** đọc `harness/llm_mock.py`, `patches.json` hay `evaluator/` để viết `lesson` ([RULES](RULES.md)).
+- Ở mode live, model tự viết đề xuất và không dùng `idea.json`.
+
+### 3. Tạo ứng viên
+
+Chạy `python run.py propose`. Đọc `candidates/v1.diff` và hai dự đoán trong `results/candidate.json`.
+
+- Muốn làm lại (trước khi khóa): xóa `candidates/v1/`, `candidates/v1.diff`, `results/candidate.json`, sửa `idea.json`, chạy lại.
+- Nếu sửa tay ứng viên: cập nhật cả diff và metadata, đặt `edited_by_human: true`, giải thích trong báo cáo.
+
+### 4. Khóa
+
+1. Chạy `python run.py lock`, rồi `python run.py check CP3`.
+2. Commit `CP3: candidate locked` gồm `submission/idea.json`, ứng viên, diff, metadata và lock.
+
+Sau khi đã xem kết quả val, **không** viết lại ứng viên trên workspace này.
+
+**Kẹt:** kiểm định dạng messages và schema Proposal bằng dữ liệu mẫu CP3.
+
+**Đường tắt:** chạy `python run.py lock --candidate example_v1` khi workspace chưa có ứng viên v1, diff, metadata hay lock. Lệnh sinh diff và metadata có `used_example: true`. Bạn không cần viết proposer, làm tiếp CP4–CP6. Guard vẫn phải chạy đúng.
 
 [Chương 2, slide 14-20][slide-14] · [Chương 4, slide 34-35][slide-34] · [Chương 5, slide 45-48][slide-45] · [Thực hành, slide 95][slide-95]
 
-## CP4 · Đo theo cặp và quyết định
+## CP4 · So theo cặp và quyết định
 
-1. Hoàn thiện `starter/gate.py` (bootstrap CI đã cấp sẵn) và chạy `python -m pytest -q tests/test_cp4_gate.py`. Khi kẹt, bắt đầu từ bảng 2×2 trong [STATS](docs/STATS.md). Phân biệt bằng chứng hỏng, có mã 2, với bằng chứng hợp lệ dưới ngưỡng, có mã 1.
-2. Sau commit CP3, chạy `python run.py val --version v1`. Lệnh tự sinh cả hai trace val. Xen kẽ trên từng task để giữ điều kiện đo chung và giảm ảnh hưởng thứ tự. Nếu chỉ xem baseline riêng, `python run.py val --version v0` sẽ ghi đè trace v0-val và vô hiệu hóa báo cáo gate. Khi đã có cặp hoàn chỉnh, chạy lại `gate` từ cùng hai tệp để tái kiểm.
-3. Chạy `python run.py gate` và ghi lại mã thoát. Mở `results/gate_report.json` và kiểm đủ 40 cặp, b, c, hồi quy protected, p, CI, Δtoken và mọi lý do. Chạy lại gate cần sinh cùng quyết định, số liệu và mã thoát. Sau đó `python run.py check CP4` mới in `ĐẠT`.
-4. Commit `CP4: paired evaluation` cùng trace val và gate report. Nếu val dừng giữa chừng, dùng [hướng dẫn xử lý sự cố](docs/TROUBLESHOOTING.md) để khôi phục một lượt đo hợp lệ.
+1. Viết `starter/gate.py` (bootstrap CI đã cấp sẵn). Chạy `python -m pytest -q tests/test_cp4_gate.py`.
+2. Sau commit CP3, chạy `python run.py val --version v1`. Lệnh chạy cả v0 và v1, xen kẽ từng tác vụ để công bằng, và sinh hai trace val.
+3. Chạy `python run.py gate`, ghi lại mã thoát.
+4. Mở `results/gate_report.json`. Kiểm đủ 40 cặp, b, c, hồi quy protected, p, CI, Δtoken và mọi lý do.
+5. Chạy `python run.py check CP4`, kết quả phải là `ĐẠT`.
+6. Commit `CP4: paired evaluation` gồm trace val và gate report.
+
+Lưu ý:
+
+- Mã 1: bằng chứng hợp lệ nhưng dưới ngưỡng. Mã 2: bằng chứng bị hỏng.
+- Đừng chạy riêng `python run.py val --version v0`: lệnh này ghi đè trace v0-val và làm báo cáo gate mất hiệu lực.
+- Chạy lại `gate` trên cùng hai trace phải ra cùng quyết định, số liệu và mã thoát.
+
+**Kẹt:** bắt đầu từ bảng 2×2 trong [STATS](docs/STATS.md). Val dừng giữa chừng thì xem [TROUBLESHOOTING](docs/TROUBLESHOOTING.md).
 
 [Chương 3, slide 25-29][slide-25] · [Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
 
 ## CP5 · Release có duyệt và rollback
 
-1. Hoàn thiện hai hàm trong `starter/registry.py`, dùng hợp đồng của `harness/registry_ops.py` và chạy `python run.py check CP5`. Khi kẹt, xác định điều kiện nào phải hoàn tất trước khi đổi ACTIVE.
-2. Nếu gate ACCEPT, chạy `python run.py release --approve`. Với REJECT, giữ ACTIVE ở v0 và chuyển sang diễn tập. Với ERROR, xử lý bằng chứng tại CP4.
-3. Chạy `python run.py rollback-drill` với cả ACCEPT và REJECT hợp lệ. Kiểm smoke 3/3, checksum state khôi phục và kết quả chặn snapshot không tương thích. Diễn tập chứng minh khả năng phục hồi ngay cả khi không phát hành ứng viên.
-4. Chạy `python run.py freeze` sau commit CP4, rồi commit `CP5: rollback and freeze`. Freeze ghi snapshot thực sự đang active và SHA để giảng viên chạy held-out.
+1. Viết hai hàm trong `starter/registry.py`, dùng các hàm có sẵn trong `harness/registry_ops.py`. Chạy `python run.py check CP5`.
+2. Làm theo kết quả gate:
+
+| Gate | Việc làm |
+|---|---|
+| `ACCEPT` | Chạy `python run.py release --approve` |
+| `REJECT` | Giữ `ACTIVE` ở v0 |
+| `ERROR` | Quay lại CP4 sửa bằng chứng |
+
+3. Chạy `python run.py rollback-drill` (cần cả khi `ACCEPT` lẫn `REJECT`). Kiểm: smoke 3/3, checksum state đã khôi phục, snapshot không tương thích bị chặn.
+4. Sau commit CP4, chạy `python run.py freeze`, rồi commit `CP5: rollback and freeze`. Freeze ghi lại bản đang `ACTIVE` và SHA để giảng viên chạy held-out.
+
+**Kẹt:** liệt kê điều kiện nào phải xong **trước** khi đổi `ACTIVE`.
 
 [Chương 8, slide 85-88][slide-85] · [Thực hành, slide 96][slide-96]
 
-### Bài tập thêm, không tính điểm: nhìn một REJECT
+### Bài thêm (không tính điểm): xem một REJECT
 
-Trong một bản sao workspace sau commit CP2 (chưa có ứng viên), chạy `python run.py propose --direction weak` hoặc `--direction overgeneral`, rồi `lock`, `val --version v1`, `gate`. Hai đề xuất soạn sẵn này chỉ dùng làm đối chứng ở mode mock, không dùng để nộp.
+Trên bản sao workspace sau commit CP2, khi đã viết xong proposer và gate nhưng chưa tạo ứng viên:
+
+1. Chạy `python run.py propose --direction weak` (hoặc `--direction overgeneral`).
+2. Chạy tiếp `lock`, `val --version v1`, `gate`.
+
+Hai đề xuất soạn sẵn này chỉ để đối chứng ở mode mock, không dùng để nộp.
 
 ## CP6 · Nộp dữ liệu và lập luận
 
-1. Chạy `python run.py export-cache` để có cache tái kiểm. Chạy `python run.py report-tables` để tạo bảng từ JSON và tránh lỗi chép số.
-2. Điền hai tệp trong `submission/`. So dự đoán với số đo và truy nguyên flip theo họ. Đánh dấu held-out **CHƯA ĐO** khi chưa nhận kết quả.
-3. Chạy `python run.py check CP6`, `python run.py submit-check` và `python evaluate.py`. Commit `CP6: decision report` cùng bằng chứng, rồi theo [SUBMISSION](SUBMISSION.md). Khi kẹt, đối chiếu danh sách tệp thiếu với checkpoint tạo ra tệp.
+1. Chạy `python run.py export-cache` (cache để chấm lại).
+2. Chạy `python run.py report-tables` (sinh bảng từ JSON, khỏi chép tay).
+3. Điền hai tệp trong `submission/`:
+   - So dự đoán với số đo.
+   - Xem bài nào đổi kết quả đạt/trượt, thuộc nhóm lỗi nào.
+   - Chưa có kết quả held-out thì ghi **CHƯA ĐO**.
+4. Chạy `python run.py check CP6`, `python run.py submit-check`, `python evaluate.py`.
+5. Commit `CP6: decision report` cùng bằng chứng, rồi nộp theo [SUBMISSION](SUBMISSION.md).
+
+**Kẹt:** thiếu tệp nào thì quay lại checkpoint tạo ra tệp đó.
 
 [Thực hành, slide 97][slide-97]
 
