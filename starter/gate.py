@@ -1,5 +1,7 @@
 # Cho sẵn: TraceRow.from_dict (harness/contracts.py) kiểm schema, kiểu và token
 # của một dòng trace. paired_bootstrap_ci (harness/stats.py) cố định cách lấy mẫu.
+from math import comb
+
 from harness.contracts import TraceRow
 from harness.stats import paired_bootstrap_ci
 
@@ -29,7 +31,52 @@ def check_integrity(base: list[dict], cand: list[dict], lock: dict) -> None:
 
     Xem docs/GUIDE.md § CP4, docs/CONTRACTS.md § Bằng chứng gate.
     """
-    raise NotImplementedError("TODO T4: check_integrity")
+    tasks = lock["tasks"]
+    parsed = {}
+    for name, rows in (("v0", base), ("v1", cand)):
+        seen = []
+        for row in rows:
+            try:
+                TraceRow.from_dict(row)
+            except (TypeError, ValueError, AttributeError) as exc:
+                raise EvidenceError(f"Dòng trace nhánh {name} sai hợp đồng: {exc}") from exc
+            seen.append(row["task_id"])
+        if len(seen) != len(set(seen)):
+            raise EvidenceError(f"Nhánh {name} có task_id trùng")
+        if set(seen) != set(tasks):
+            raise EvidenceError(f"Nhánh {name} không đúng tập task_id của lock")
+        parsed[name] = {row["task_id"]: row for row in rows}
+
+    expected_hash = {"v0": lock["base_hash"], "v1": lock["cand_hash"]}
+    for name, rows in parsed.items():
+        for task_id, row in rows.items():
+            entry = tasks[task_id]
+            if row["split"] != "val":
+                raise EvidenceError(f"{task_id}: split phải là val")
+            if row["version"] != name:
+                raise EvidenceError(f"{task_id}: version phải là {name}")
+            if row["config_hash"] != expected_hash[name]:
+                raise EvidenceError(f"{task_id}: config_hash không khớp lock nhánh {name}")
+            if row["task_hash"] != entry["sha256"] or row["family"] != entry["family"] \
+                    or row["protected"] != entry["protected"]:
+                raise EvidenceError(f"{task_id}: metadata tác vụ không khớp lock")
+            for key in ("evaluator_hash", "budget_hash", "lock_hash"):
+                if row[key] != lock[key]:
+                    raise EvidenceError(f"{task_id}: {key} không khớp lock")
+            call_ids = row["usage"].get("call_ids")
+            if not isinstance(call_ids, list) or not 1 <= len(call_ids) <= 3 \
+                    or len(set(map(str, call_ids))) != len(call_ids):
+                raise EvidenceError(f"{task_id}: call_ids không hợp lệ")
+
+    identities = {(row["mode"], row["model"], row["seed"], row["run_id"])
+                  for rows in parsed.values() for row in rows.values()}
+    if len(identities) != 1:
+        raise EvidenceError("Hai nhánh phải cùng mode, model, seed và run_id")
+
+    for index, task_id in enumerate(sorted(tasks)):
+        first, second = ("v0", "v1") if index % 2 == 0 else ("v1", "v0")
+        if parsed[first][task_id]["pair_order"] != 2 * index or parsed[second][task_id]["pair_order"] != 2 * index + 1:
+            raise EvidenceError(f"{task_id}: pair_order sai")
 
 
 def paired_table(base, cand, protected: set[str]) -> dict:
@@ -42,7 +89,24 @@ def paired_table(base, cand, protected: set[str]) -> dict:
 
     Xem docs/STATS.md § Bảng ghép cặp.
     """
-    raise NotImplementedError("TODO T4: paired_table")
+    after = {row["task_id"]: row for row in cand}
+    table = {"n11": 0, "b": 0, "c": 0, "n00": 0, "c_protected": 0, "flips": []}
+    for row in sorted(base, key=lambda r: r["task_id"]):
+        task_id = row["task_id"]
+        before, now = bool(row["passed"]), bool(after[task_id]["passed"])
+        if before and now:
+            table["n11"] += 1
+        elif not before and not now:
+            table["n00"] += 1
+        else:
+            direction = "b" if now else "c"
+            table[direction] += 1
+            is_protected = task_id in protected
+            if direction == "c" and is_protected:
+                table["c_protected"] += 1
+            table["flips"].append({"task_id": task_id, "family": row["family"],
+                                   "direction": direction, "protected": is_protected})
+    return table
 
 
 def mcnemar_exact(b: int, c: int) -> float:
@@ -53,7 +117,13 @@ def mcnemar_exact(b: int, c: int) -> float:
 
     Xem docs/STATS.md § McNemar exact.
     """
-    raise NotImplementedError("TODO T4: mcnemar_exact")
+    if type(b) is not int or type(c) is not int or b < 0 or c < 0:
+        raise ValueError("b và c phải là số nguyên không âm")
+    m = b + c
+    if m == 0:
+        return 1.0
+    tail = sum(comb(m, i) for i in range(min(b, c) + 1)) / 2 ** m
+    return min(1.0, 2 * tail)
 
 
 def decide(stats: dict, prereg: dict) -> tuple[str, list[str]]:
@@ -67,4 +137,20 @@ def decide(stats: dict, prereg: dict) -> tuple[str, list[str]]:
 
     Xem docs/BENCHMARK.md § Ngưỡng, docs/CONTRACTS.md § Bằng chứng gate.
     """
-    raise NotImplementedError("TODO T4: decide")
+    reasons = []
+    gain = stats["b"] - stats["c"]
+    if gain < prereg["min_net_gain"]:
+        reasons.append(f"Tăng ròng b − c = {gain} thấp hơn ngưỡng min_net_gain = {prereg['min_net_gain']}")
+    if stats["c"] > prereg["max_broken"]:
+        reasons.append(f"Số bài bị làm hỏng c = {stats['c']} vượt max_broken = {prereg['max_broken']}")
+    if stats["c_protected"] > prereg["max_protected_broken"]:
+        reasons.append(f"Bài protected bị hỏng = {stats['c_protected']} vượt max_protected_broken = "
+                       f"{prereg['max_protected_broken']}")
+    if stats["critical"] > prereg["max_critical"]:
+        reasons.append(f"Lỗi critical = {stats['critical']} vượt max_critical = {prereg['max_critical']}")
+    if stats["token_increase_pct"] > prereg["max_token_increase_pct"]:
+        reasons.append(f"Token tăng {stats['token_increase_pct']:.2f}% vượt max_token_increase_pct = "
+                       f"{prereg['max_token_increase_pct']}%")
+    if prereg["require_significance"] and stats["p_value"] > prereg["alpha"]:
+        reasons.append(f"p = {stats['p_value']:.4f} lớn hơn alpha = {prereg['alpha']}")
+    return ("REJECT", reasons) if reasons else ("ACCEPT", [])
