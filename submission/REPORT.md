@@ -5,7 +5,7 @@
 | Mục | Ghi nhận |
 |---|---|
 | Mode và model thực dùng | _(điền)_ |
-| Lý do chọn ngưỡng trước val | _(điền)_ |
+| Lý do chọn ngưỡng trước val | Val chỉ có 40 cặp, nên tôi chọn min_net_gain = 4 (b − c ≥ 4, tức ≥ +10 pp): ít hơn thì chênh lệch nằm trong nhiễu của một vài bài. max_broken = 2 để tăng ròng không che việc làm hỏng nhiều bài đang đạt. max_protected_broken = 0 và max_critical = 0 vì bài quan trọng và lỗi chạy nghiêm trọng không được đánh đổi. max_token_increase_pct = 20 để cải thiện không đến từ việc nhồi thêm context. require_significance = false vì với 40 cặp McNemar có ít sức mạnh, nên p và CI chỉ được báo, không làm điều kiện cứng (alpha = 0,10). Các giá trị này tôi chốt và khóa trước khi có ứng viên. |
 | Có dùng ứng viên mẫu hoặc sửa tay không | _(điền)_ |
 
 ## Bảng từ bằng chứng
