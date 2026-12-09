@@ -1,0 +1,83 @@
+{
+  "mode": "mock",
+  "k": 5,
+  "val_v0": {
+    "passed": 20,
+    "total": 40,
+    "tokens_per_task": 466.55
+  },
+  "val_scores": {
+    "k1_dedupe": {
+      "passed": 26,
+      "total": 40,
+      "tokens_per_task": 559.15
+    },
+    "k2_chunk": {
+      "passed": 28,
+      "total": 40,
+      "tokens_per_task": 491.325
+    },
+    "k3_moving_average": {
+      "passed": 23,
+      "total": 40,
+      "tokens_per_task": 504.45
+    },
+    "k4_all_three": {
+      "passed": 30,
+      "total": 40,
+      "tokens_per_task": 541.375
+    },
+    "k5_generic": {
+      "passed": 17,
+      "total": 40,
+      "tokens_per_task": 547.7
+    }
+  },
+  "selection_rule": "highest val passes; tie-break lower tokens_per_task, then lower index; fixed before val_b",
+  "selected": "k4_all_three",
+  "val_b_selected": {
+    "passed": 13,
+    "total": 20,
+    "tokens_per_task": 637.1
+  },
+  "val_b_v0": {
+    "passed": 7,
+    "total": 20,
+    "tokens_per_task": 550.1
+  },
+  "val_b_all_candidates": {
+    "k1_dedupe": {
+      "passed": 12,
+      "total": 20,
+      "tokens_per_task": 525.95
+    },
+    "k2_chunk": {
+      "passed": 14,
+      "total": 20,
+      "tokens_per_task": 484.15
+    },
+    "k3_moving_average": {
+      "passed": 8,
+      "total": 20,
+      "tokens_per_task": 496.1
+    },
+    "k4_all_three": {
+      "passed": 13,
+      "total": 20,
+      "tokens_per_task": 534.0
+    },
+    "k5_generic": {
+      "passed": 10,
+      "total": 20,
+      "tokens_per_task": 486.05
+    }
+  },
+  "val_pass_rate_selected": 0.75,
+  "val_b_pass_rate_selected": 0.65,
+  "val_minus_val_b_pp": 9.999999999999998,
+  "simulation": {
+    "true_rate": 0.6,
+    "mean_best": 0.69013,
+    "trials": 5000
+  }
+}

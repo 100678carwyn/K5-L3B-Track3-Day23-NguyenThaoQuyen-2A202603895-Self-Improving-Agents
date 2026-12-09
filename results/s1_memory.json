@@ -1,0 +1,74 @@
+{
+  "mode": "mock",
+  "split": "drift",
+  "n": 6,
+  "conditions": {
+    "C0_no_memory": {
+      "passed": 2,
+      "total": 6,
+      "tokens_per_task": 454.3333333333333
+    },
+    "C1_fresh_family_scoped": {
+      "passed": 4,
+      "total": 6,
+      "tokens_per_task": 490.8333333333333
+    },
+    "C2_stale_unfiltered": {
+      "passed": 4,
+      "total": 6,
+      "tokens_per_task": 689.0
+    },
+    "C3_after_ttl": {
+      "passed": 2,
+      "total": 6,
+      "tokens_per_task": 454.3333333333333
+    }
+  },
+  "notes": {
+    "C0_no_memory": "v0 prompt, memory.jsonl empty",
+    "C1_fresh_family_scoped": "memory fetched by task family, entries inside ttl at 2026-12-09",
+    "C2_stale_unfiltered": "all entries injected to every task, no family filter and no ttl check, including the synthetic stale lesson",
+    "C3_after_ttl": "same filter as C1 at 2027-02-01: every entry created 2026-12-01 (ttl 30d) and the stale one are expired, so memory is empty"
+  },
+  "flips_vs_C0": {
+    "C1_fresh_family_scoped": [
+      {
+        "task_id": "drift-chunk-d6efadae18",
+        "family": "chunk",
+        "direction": "gain"
+      },
+      {
+        "task_id": "drift-dedupe-fb6292ac25",
+        "family": "dedupe",
+        "direction": "gain"
+      }
+    ],
+    "C2_stale_unfiltered": [
+      {
+        "task_id": "drift-chunk-d6efadae18",
+        "family": "chunk",
+        "direction": "gain"
+      },
+      {
+        "task_id": "drift-round-money-56684a04a5",
+        "family": "round_money",
+        "direction": "gain"
+      }
+    ],
+    "C3_after_ttl": []
+  },
+  "stale_vs_fresh": [
+    {
+      "task_id": "drift-dedupe-fb6292ac25",
+      "family": "dedupe",
+      "fresh_passed": true,
+      "stale_passed": false
+    },
+    {
+      "task_id": "drift-round-money-56684a04a5",
+      "family": "round_money",
+      "fresh_passed": false,
+      "stale_passed": true
+    }
+  ]
+}
