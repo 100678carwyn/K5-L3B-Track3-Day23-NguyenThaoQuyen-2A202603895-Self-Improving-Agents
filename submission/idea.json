@@ -1,8 +1,8 @@
 {
-  "target_cluster": "_(điền)_",
-  "hypothesis": "_(điền)_",
-  "lesson": "_(điền)_",
-  "evidence_task_ids": [],
-  "predicted_delta_pp": null,
-  "predicted_token_change_pct": null
+  "target_cluster": "dedupe:edge_order",
+  "hypothesis": "v0 repairs dedupe with sorted(set(items)): it passes the visible example but loses the first-occurrence encounter order the issue requires, and it fails on list items because they are unhashable.",
+  "lesson": "For dedupe tasks, keep the first occurrence of each item in encounter order and never sort the result. Items can be lists, so compare with equality instead of relying on set() or hashing. Apply reverse to the finished output and drop the configured sentinel value.",
+  "evidence_task_ids": ["dev-dedupe-0ca8583033", "dev-dedupe-8b4a15e2ea", "dev-dedupe-d3da4beb4a"],
+  "predicted_delta_pp": 10,
+  "predicted_token_change_pct": 6
 }
